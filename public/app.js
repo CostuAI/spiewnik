@@ -471,6 +471,7 @@ function textToBase64(text) {
   return btoa(binary);
 }
 const contentsPath = file => `/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/contents/${file.split('/').map(encodeURIComponent).join('/')}`;
+const bookRepoPath = file => file.startsWith('books/') ? file : 'books/' + file;
 function previewLocally(markdown) {
   const text = String(markdown ?? '').replace(/\r\n?/g, '\n').trim();
   const probe = parseBook(`---\nname: Podgląd\n---\n${text}\n`, 'podglad.md');
@@ -567,7 +568,7 @@ function openEditor(credential, data) {
   editor = { credential, static: staticMode, book: current.source, number: current.number, original: data.markdown, saving: false, confirm: false, file: data.file, sha: data.sha, source: data.source };
   $('editorTitle').textContent = `Edytuj: ${current.number}. ${current.title}`;
   $('editorMeta').textContent = staticMode
-    ? `Plik: books/${data.file} · ${data.book} · zapis tworzy commit w repozytorium ${repoSlug}`
+    ? `Plik: ${data.file} · ${data.book} · zapis tworzy commit w repozytorium ${repoSlug}`
     : `Plik: books/${data.file} · ${data.book} · zapis od razu zmienia plik na serwerze`;
   $('editorText').value = data.markdown;
   setEditorStatus(''); setEditorView('code'); $('editorSave').disabled = false;
@@ -578,8 +579,9 @@ function openEditor(credential, data) {
 async function requestGithubEditorOpen(token) {
   const book = catalog.books.find(b => b.id === current.source);
   if (!book) return { ok: false, status: 0, error: 'Nie znaleziono śpiewnika w bibliotece — odśwież stronę.' };
+  const file = bookRepoPath(book.file);
   try {
-    const { response, data } = await githubRequest(`${contentsPath(book.file)}?ref=${encodeURIComponent(repo.branch)}`, token);
+    const { response, data } = await githubRequest(`${contentsPath(file)}?ref=${encodeURIComponent(repo.branch)}`, token);
     if (!response.ok) return { ok: false, status: response.status, error: githubError(response.status, data, 'open'), auth: [401, 403, 404].includes(response.status) };
     if (!data || data.type !== 'file' || typeof data.content !== 'string') return { ok: false, status: 500, error: 'GitHub nie zwrócił zawartości pliku.' };
     const source = base64ToText(data.content);
@@ -588,7 +590,7 @@ async function requestGithubEditorOpen(token) {
     catch (error) { return { ok: false, status: error.status || 400, error: error.message }; }
     sessionSet('editor-token', token); // tylko do zamknięcia karty (sessionStorage)
     if ($('passwordDialog').open) closePassword();
-    openEditor(token, { file: book.file, book: book.name, markdown: block.markdown, sha: data.sha, source });
+    openEditor(token, { file, book: book.name, markdown: block.markdown, sha: data.sha, source });
     return { ok: true };
   } catch {
     return { ok: false, status: 0, error: 'Brak połączenia z GitHubem.' };

@@ -54,7 +54,7 @@ function installGithubMock(context) {
     };
     if (request.method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: cors }); return; }
     const url = new URL(request.url());
-    const expectedPath = '/repos/CostuAI/spiewnik-test/contents/spiewnik-plocki.md';
+    const expectedPath = '/repos/CostuAI/spiewnik-test/contents/books/spiewnik-plocki.md';
     const json = (status, data) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(data) });
     if (url.pathname !== expectedPath) return json(404, { message: 'Not Found' });
     if (request.headers().authorization !== 'Bearer test-token') return json(401, { message: 'Bad credentials' });
@@ -116,7 +116,7 @@ try {
   await page.waitForSelector('#editorDialog[open]');
   assert.equal(await page.evaluate(() => sessionStorage.getItem('spiewnik.editor-token')), 'test-token', 'token w sessionStorage');
   assert.equal(await page.evaluate(() => localStorage.getItem('spiewnik.editor-token')), null, 'tokenu nie zapisujemy na stałe');
-  assert.match(await page.locator('#editorMeta').innerText(), /tworzy commit w repozytorium CostuAI\/spiewnik-test/);
+  assert.match(await page.locator('#editorMeta').innerText(), /books\/spiewnik-plocki\.md .*tworzy commit w repozytorium CostuAI\/spiewnik-test/);
   const raw = await page.locator('#editorText').inputValue();
   assert.match(raw, /^## 1\. Albowiem tak Bóg umiłował świat/);
   assert.match(raw, /\[V1\]/); assert.match(raw, /\[V2\]/);
