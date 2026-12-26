@@ -1,0 +1,18 @@
+/* One actual header per section, positioned between two ordered stacks. */
+#results .section-heading-slot{margin-bottom:14px;min-height:59px}
+#results .section-heading{position:fixed;bottom:auto;margin:0;padding:10px 12px;min-height:59px;z-index:4;border:1px solid var(--line);background:var(--paper);cursor:pointer;box-shadow:0 2px 6px #00000006}
+#results .section-heading:hover{background:var(--soft)}
+#results .section-heading:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#results .section-heading>div:nth-child(2){min-width:0}
+#results .section-heading h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library{padding-bottom:190px}
+.song-card{min-width:0}
+#readerClose{min-width:0;justify-content:flex-start;flex:1;text-align:left}
+#readerLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-tools{flex-shrink:0}
+@media(max-width:700px){
+  .song-list{grid-template-columns:minmax(0,1fr)}
+  #results .section-heading{padding:8px 10px;gap:10px;min-height:55px}
+  #results .section-heading-slot{min-height:55px}
+}
+@media print{#results .section-heading{position:static!important}}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#344c40">
+  <meta name="description" content="Twoje pieśni w jednym miejscu. Trzy śpiewniki, wspólne wyszukiwanie i czytelne teksty z akordami.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'">
+  <title>Śpiewnik — pieśni w jednym miejscu</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./section-nav.css">
+  <link rel="stylesheet" href="./reader.css">
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#q">Przejdź do wyszukiwania</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Śpiewnik — strona główna"><img src="./icon.svg" width="40" height="40" alt=""><span>śpiewnik<span class="brand-dot">.</span></span></a>
+    <div class="top-actions"><span class="local-label"><i></i> Twoja biblioteka pieśni</span><button id="settingsOpen" class="button quiet" type="button"><span data-icon="settings"></span><span>Ustawienia</span></button></div>
+  </header>
+  <main class="library" id="library">
+    <section class="intro">
+      <div class="eyebrow">SŁOWA, KTÓRE ŁĄCZĄ</div>
+      <h1>Wszystkie pieśni.<br><em>Jedno miejsce.</em></h1>
+      <p>Twój śpiewnik zawsze pod ręką. Znajdź znajomą melodię<br class="desktop"> po numerze, tytule lub kilku słowach.</p>
+      <div class="intro-decoration" aria-hidden="true"><span>♪</span><span>♫</span><div></div></div>
+    </section>
+    <section class="search-panel" aria-label="Wyszukaj pieśni">
+      <div class="searchbox"><span data-icon="search"></span><input id="q" type="search" placeholder="Numer, tytuł lub słowa pieśni…" aria-label="Numer, tytuł lub słowa pieśni" autocomplete="off" spellcheck="false"><button id="clear" class="icon-button" aria-label="Wyczyść wyszukiwanie" hidden><span data-icon="close"></span></button><kbd>/</kbd></div>
+      <div class="filters"><div class="tabs" role="group" aria-label="Widok biblioteki"><button id="allTab" class="tab active" aria-pressed="true">Wszystkie pieśni</button><button id="favoritesTab" class="tab" aria-pressed="false"><span data-icon="star"></span>Ulubione <span id="favCount" class="bubble">0</span></button></div><label class="sort-label">Sortuj: <select id="sort" aria-label="Sortuj pieśni"><option value="number">wg numeru</option><option value="title">alfabetycznie</option></select></label></div>
+    </section>
+    <div class="results-summary"><span id="summary" role="status" aria-live="polite">Wczytywanie biblioteki…</span><span id="activeBooks"></span></div>
+    <div id="results"><div class="loading">Wczytuję Twoje pieśni…</div></div>
+    <footer><span class="footer-brand">śpiewnik.</span><span>Różne śpiewniki. Wspólny głos.</span><button id="sourcesOpen" class="text-button">O źródłach i bibliotece ↗</button></footer>
+  </main>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="dialog-header"><div><div class="eyebrow">TWOJA BIBLIOTEKA</div><h2 id="settingsTitle">Ustawienia</h2></div><button id="settingsClose" class="icon-button" aria-label="Zamknij ustawienia"><span data-icon="close"></span></button></div>
+    <h3>Widoczne śpiewniki</h3><p class="muted">Wybierz źródła na liście i w wynikach wyszukiwania. Kolejność wynika z priorytetu podanego w pliku śpiewnika, a potem z nazwy.</p>
+    <div id="bookSettings"></div>
+    <div class="setting-row"><div><strong>Tryb ciemny</strong><small>Spokojniejsze czytanie wieczorem</small></div><input id="darkMode" type="checkbox" role="switch" aria-label="Tryb ciemny"></div>
+    <div class="setting-row"><div><strong>Pokazuj akordy</strong><small>Dotyczy pieśni z akordami w źródle</small></div><input id="showChords" type="checkbox" role="switch" aria-label="Pokazuj akordy"></div>
+    <div class="source-note"><span data-icon="info"></span><p>Każdy śpiewnik to osobny plik .md na serwerze; nowy plik pojawia się tu automatycznie. Ustawienia i ulubione są zapisywane tylko w tej przeglądarce.<br><span id="importDate"></span></p></div>
+    <div id="libraryWarnings" class="library-warnings" hidden></div>
+    <button id="settingsDone" class="button primary wide">Gotowe</button>
+  </dialog>
+  <dialog id="reader" aria-labelledby="songTitle">
+    <div class="reader-top"><button id="readerClose" class="button quiet" aria-label="Wróć do biblioteki"><span data-icon="arrowLeft"></span><span id="readerLabel"></span></button><div class="reader-tools"><button id="readerFav" class="icon-button" aria-label="Dodaj do ulubionych"></button><button id="share" class="icon-button" aria-label="Udostępnij link"><span data-icon="link"></span></button><button id="print" class="icon-button" aria-label="Drukuj pieśń"><span data-icon="print"></span></button></div></div>
+    <div id="readerScroll" class="reader-scroll"><article class="song-article"><div id="songSource" class="eyebrow"></div><h1 id="songTitle"></h1><div class="song-controls"><button id="chordToggle" class="button small"><span data-icon="music"></span>Akordy</button><div id="transposeControl" class="transpose"><button id="transposeDown" class="icon-button" aria-label="Obniż tonację">−</button><span id="transposeValue">Tonacja oryginalna</span><button id="transposeUp" class="icon-button" aria-label="Podwyższ tonację">+</button></div><div class="font-controls"><button id="fontDown" class="icon-button" aria-label="Zmniejsz tekst">A−</button><button id="fontUp" class="icon-button" aria-label="Powiększ tekst">A+</button></div></div><blockquote id="bible" hidden></blockquote><div id="songBody" class="song-body"></div><a id="original" class="original" target="_blank" rel="noopener noreferrer">Zobacz tekst w źródle ↗</a><button id="editSong" class="original edit-link" type="button">Edytuj pieśń (Markdown)</button></article></div>
+    <div id="fragmentBar" class="fragment-bar" role="toolbar" aria-label="Fragmenty pieśni">
+      <button id="fragPrev" class="frag-arrow" aria-label="Poprzedni fragment"><span data-icon="arrowLeft"></span></button>
+      <div class="frag-center">
+        <button id="fragCurrent" class="frag-current" aria-haspopup="listbox" aria-expanded="false" aria-controls="fragMenu"><span id="fragLabel" class="frag-label"></span><span id="fragCount" class="frag-count"></span><span data-icon="down"></span></button>
+        <button id="refToggle" class="frag-ref" aria-pressed="false" title="Przeskocz do pierwszego refrenu / wróć">ref</button>
+      </div>
+      <button id="fragNext" class="frag-arrow" aria-label="Następny fragment"><span data-icon="arrowRight"></span></button>
+      <div id="fragMenu" class="frag-menu" role="listbox" aria-label="Wybierz fragment" hidden></div>
+    </div>
+  </dialog>
+  <dialog id="passwordDialog" aria-labelledby="passwordTitle">
+    <div class="dialog-header"><div><div class="eyebrow">EDYCJA PIEŚNI</div><h2 id="passwordTitle">Podaj hasło</h2></div><button id="passwordClose" class="icon-button" type="button" aria-label="Zamknij"><span data-icon="close"></span></button></div>
+    <form id="passwordForm">
+      <p id="passwordIntro" class="muted">Edytor zmienia plik .md śpiewnika na serwerze. Podaj hasło, aby go otworzyć.</p>
+      <p id="tokenHelp" class="muted token-help" hidden></p>
+      <label id="passwordLabel" class="field-label" for="editorPassword">Hasło</label>
+      <input id="editorPassword" class="editor-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <p id="passwordError" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="passwordCancel" class="button quiet" type="button">Anuluj</button><button id="passwordSubmit" class="button primary" type="submit">Otwórz edytor</button></div>
+    </form>
+  </dialog>
+  <dialog id="editorDialog" class="editor-dialog" aria-labelledby="editorTitle">
+    <div class="dialog-header"><div><div class="eyebrow">EDYTOR MARKDOWN</div><h2 id="editorTitle">Edytuj pieśń</h2></div><button id="editorClose" class="icon-button" type="button" aria-label="Zamknij edytor"><span data-icon="close"></span></button></div>
+    <div id="editorMeta" class="editor-meta"></div>
+    <div class="editor-bar">
+      <details class="editor-help"><summary>Format, znaczniki i akordy</summary><p>Nagłówek: <code>## numer. Tytuł</code> (numeru nie zmieniaj). Fragmenty: <code>[V1]</code>, <code>[V2]</code> — zwrotka 1, 2…, <code>[C]</code> — refren, <code>[B]</code> — bridge (przejście), <code>[P]</code> — przedrefren, <code>[T]</code> — tag (krótki fragment na końcu), <code>[I]</code> — intro (wstęp), <code>[O]</code> — outro (zakończenie). Metadane pod tytułem: <code>capo: 2</code>, <code>nota: …</code>.</p><p>Akordy po prawej stronie wiersza: <code>Tekst pieśni  || D G</code>. Akord w środku wiersza nad konkretnym słowem: <code>Albowiem || D tak || G Bóg umiłował świat</code> (może być kilka akordów na raz: <code>Ala || D G ma kota</code>; bez spacji przed <code>||</code> akord trafia w środek słowa: <code>boh||G aterem</code>). Można też użyć linii akordów nad tekstem: <code>.D          G</code> i pod nią <code> Albowiem tak Bóg umiłował świat</code>.</p><p>Wiersz instrumentalny: <code>|| D A e</code>. Komentarz: <code>; tekst</code>. Pełny opis: <code>docs/FORMAT.md</code>.</p></details>
+      <div class="editor-view-toggle" role="group" aria-label="Widok edytora">
+        <button id="viewCode" class="view-toggle active" type="button" aria-pressed="true">Kod</button>
+        <button id="viewPreview" class="view-toggle" type="button" aria-pressed="false">Podgląd</button>
+      </div>
+    </div>
+    <div class="editor-panes">
+      <textarea id="editorText" class="editor-text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Tekst Markdown pieśni"></textarea>
+      <div class="editor-preview-wrap">
+        <div class="editor-preview-title">Podgląd sformatowany</div>
+        <div id="editorPreview" class="editor-preview song-body" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="editorStatus" class="editor-status" role="status" aria-live="polite" hidden></div>
+    <div class="dialog-actions"><button id="editorCancel" class="button quiet" type="button">Anuluj</button><button id="editorSave" class="button primary" type="button">Zapisz zmiany</button></div>
+  </dialog>
+  <dialog id="shareDialog" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">Link do pieśni</h2><button id="shareClose" class="icon-button" aria-label="Zamknij"><span data-icon="close"></span></button></div><p class="muted">Skopiuj i wyślij ten adres:</p><input id="shareUrl" class="share-url" readonly aria-label="Adres pieśni"><button id="copyLink" class="button primary wide">Kopiuj link</button></dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

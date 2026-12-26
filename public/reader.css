@@ -1,0 +1,94 @@
+/* Czytnik: fragmenty pieśni, akordy nad tekstem i dolny pasek nawigacji po fragmentach. */
+.song-article{padding-bottom:max(65px,55vh)} /* zapas, żeby ostatni fragment dało się wycentrować */
+.song-section{padding:8px 14px;margin:0 -14px 12px;border-radius:10px;transition:background-color .5s,box-shadow .5s}
+.song-section .stanza-heading{margin:0 0 6px}
+.song-section.jumped{background:color-mix(in srgb,var(--gold) 11%,transparent);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}
+
+.lyric-line.above,.lyric-line.instrumental{display:block}
+.lyric-line.above{line-height:1.2;margin:.35em 0}
+.seg{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top}
+.seg-chord{display:block;height:1.5em;padding-right:.55em;font-size:.77em;font-weight:600;line-height:1.5;letter-spacing:.02em;color:var(--gold);white-space:pre}
+.seg-text{white-space:pre-wrap;line-height:1.45}
+.instrumental .chords{max-width:none}
+.song-body.hide-chords .seg-chord,.song-body.hide-chords .instrumental{display:none}
+.song-body.hide-chords .lyric-line.above{line-height:1.85;margin:0}
+
+.fragment-bar{position:relative;display:flex;align-items:center;gap:10px;flex-shrink:0;padding:10px max(calc((100vw - 1060px)/2),14px) max(10px,env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.frag-arrow,.frag-current,.frag-ref{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.frag-arrow{width:56px;flex-shrink:0}
+.frag-center{flex:1;min-width:0;display:flex;gap:8px;justify-content:center}
+.frag-current{flex:1;max-width:420px;min-width:0;gap:10px;padding:0 12px}
+.frag-current svg{width:16px;height:16px;opacity:.6}
+.frag-label{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frag-count{font-size:11px;color:var(--muted);flex-shrink:0}
+.frag-ref{width:50px;flex-shrink:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.frag-ref[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.frag-menu{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:5;width:min(460px,calc(100% - 24px));max-height:min(60vh,440px);overflow:auto;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.frag-menu button{display:flex;gap:12px;align-items:baseline;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:transparent;text-align:left}
+.frag-menu button:hover{background:var(--soft)}
+.frag-menu button[aria-selected=true]{background:var(--soft);color:var(--green)}
+.frag-item-label{min-width:104px;font-size:13px;font-weight:650}
+.frag-item-preview{min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.library-warnings{margin-top:14px;padding:10px 12px;border:1px solid #d9b98e;border-radius:8px;font-size:11px;line-height:1.6;color:#8a5a22}
+
+@media(max-width:700px){
+  .song-section{margin-inline:-10px;padding-inline:10px}
+  .fragment-bar{gap:6px;padding-inline:10px}
+  .frag-arrow{width:48px}.frag-ref{width:46px}
+  .frag-current{padding:0 8px;gap:6px}
+  .frag-label{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.song-section{transition:none}}
+@media print{.edit-link{display:none!important}.fragment-bar{display:none!important}.song-article{padding-bottom:0}.song-section{padding:0;margin:0 0 10px}.song-section.jumped{background:none;box-shadow:none}.seg-chord{color:#333}}
+
+/* Edytor pieśni (.md) i okno hasła. */
+.edit-link{margin-left:18px;background:none;border:0;padding:0;font:inherit;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.edit-link:hover{color:var(--ink)}
+.field-label{display:block;font-size:11px;font-weight:600;margin:0 0 6px}
+.editor-password{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.editor-password:focus{outline:2px solid var(--green);outline-offset:1px}
+.form-error{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#f7e3dd;color:#8c3020;font-size:12px}
+.token-help a{color:var(--green);font-weight:600}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.editor-dialog{max-width:min(1180px,calc(100vw - 24px));width:100%;height:min(92dvh,900px);max-height:calc(100dvh - 24px);box-sizing:border-box}
+.editor-dialog[open]{display:flex;flex-direction:column}
+.editor-dialog .dialog-header{margin-bottom:12px;flex-shrink:0}
+.editor-meta{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6;flex-shrink:0}
+.editor-bar{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;flex-shrink:0}
+.editor-help{flex:1;min-width:0;font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.editor-help summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.editor-help p{margin:8px 0 0}
+.editor-help code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:var(--soft);padding:1px 4px;border-radius:4px;color:var(--ink)}
+.editor-view-toggle{display:none;flex-shrink:0;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.view-toggle{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer;min-height:36px}
+.view-toggle.active{background:var(--paper);color:var(--green);box-shadow:0 1px 2px #0001}
+.editor-panes{flex:1;min-height:0;display:flex;gap:14px}
+.editor-text{flex:1;min-width:0;min-height:0;width:100%;box-sizing:border-box;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;resize:none;white-space:pre;overflow:auto;tab-size:2}
+.editor-text:focus{outline:2px solid var(--green);outline-offset:1px}
+.editor-preview-wrap{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.editor-preview-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:9px 14px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0}
+.editor-preview{flex:1;min-height:0;overflow:auto;padding:14px 18px 22px;--song-size:16px;font-size:16px;line-height:1.7}
+.editor-preview .song-section{padding:0;margin:0 0 12px;background:none!important;box-shadow:none!important}
+.editor-preview .stanza-heading{margin:14px 0 4px}
+.editor-preview .preview-song-title{font-family:Georgia,serif;font-size:22px;line-height:1.25;margin:0 0 8px;color:var(--ink)}
+.editor-preview .preview-warning{font-size:11px;line-height:1.6;padding:8px 10px;border-radius:8px;background:#f6ead6;color:#7a511c;margin:0 0 12px;white-space:pre-wrap}
+.editor-preview .preview-warning.error{background:#f7e3dd;color:#8c3020}
+.editor-preview .song-note{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 10px}
+.editor-status{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:11px;line-height:1.6;flex-shrink:0}
+.editor-status.error{background:#f7e3dd;color:#8c3020}
+.editor-status.warn{background:#f6ead6;color:#7a511c}
+@media(max-width:700px){
+  .edit-link{display:inline-block;margin:16px 0 0 14px}
+  .editor-dialog{padding:16px;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+  .editor-bar{align-items:flex-start;margin-bottom:8px}
+  .editor-view-toggle{display:flex}
+  .editor-panes{display:block;position:relative}
+  .editor-text{height:100%;min-height:0;font-size:13px;padding:10px}
+  .editor-preview-wrap{display:none;height:100%}
+  .editor-dialog[data-view=preview] .editor-text{display:none}
+  .editor-dialog[data-view=preview] .editor-preview-wrap{display:flex}
+  .editor-preview-title{display:none}
+  .editor-preview{padding:12px 14px 18px}
+  .editor-dialog .dialog-header h2{font-size:24px}
+}
