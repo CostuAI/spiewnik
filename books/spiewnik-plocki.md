@@ -784,14 +784,14 @@ Ofiarowuję Tobie moją pieśń. /2x  || g e A d
 strona: 26
 
 [V1]
-/ Jezus jest pośród nas, (C) F G  || (D) G A
-obecny tu w Duchu swym ea  || fis h
-Wszystkich nas wzywa: dG  || e A
-„zbliżcie się” /x2 C  || D
+/ Jezus jest pośród nas,  || (D) G A
+obecny tu w Duchu swym  || fis h
+Wszystkich nas wzywa:  || e A
+„zbliżcie się” /x2  || D
 
 [V2]
-/ Znów dotknij serc nasz Panie, napełń nas swym Duchem, F G e a  || G A fis h
-Dotknij serc nasz Panie, napełń nas /x2 dGC  || e A D
+/ Znów dotknij serc nasz Panie, napełń nas swym Duchem,  || G A fis h
+Dotknij serc nasz Panie, napełń nas /x2  || e A D
 
 ## 44. Jeśli na piasku
 capo: 1
