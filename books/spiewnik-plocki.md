@@ -156,7 +156,8 @@ Duchu Święty, racz napełnić i mnie  || G C a D G
 
 ## 8. Błogosławiony mąż
 capo: 2
-nota: (Ps. 112, 1-3) | J. bigda
+nota: (Ps. 112, 1-3)
+autor: J. bigda
 strona: 13
 
 [V1]
