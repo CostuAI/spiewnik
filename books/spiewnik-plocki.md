@@ -2825,23 +2825,21 @@ Bo Ty naszym prośbom uczynić chcesz zadość.  || F C G
 
 ## 147. Stałeś się wszystkim
 strona: 69
+autor: mate.o
 
 [V1]
-mate.o
-
-[V2]
 Gdy brak mi słów, by mówić do Ciebie  || C a f
 i nie mam sił, bo nie ma mnie przy Tobie.  || C a f
 Trudno ufać mi, gdy mówisz do mnie  || C a f
 wszystko wokół ważne jest tylko nie Ty Panie  || C a f
 
-[V3]
+[V2]
 Pozwól mi zrozumieć jeszcze raz Twój krzyż,  || d a G
 pragnę wrócić do obecności Twojej dziś.  || d a G
 Przebacz mi, nie rozumiem  || d a G
 miłości Twej Panie.  || d a G
 
-[V4]
+[C]
 / Stałeś się dla mnie wszystkim Panie  || C d
 z Tobą żyć moim szczęściem Panie jest /x2  || a F f
 
