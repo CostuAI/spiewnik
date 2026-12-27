@@ -2464,7 +2464,7 @@ Byś mogła się spotkać z Nim u niebieskich wrót  || d g B A7 d
 
 ## 134. Abba należę do Ciebie
 capo: 2
-nota: mate.o
+autor: mate.o
 strona: 62
 
 [V1]
