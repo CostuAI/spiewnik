@@ -15,7 +15,8 @@ let library;
 try { migrateToDirectory(outDir); library = await loadLibrary(outDir); }
 finally { fs.rmSync(outDir, { recursive: true, force: true }); }
 const bySong = new Map(library.songs.map(s => [s.id, s]));
-const alnum = s => [...s.replace(/[^\p{L}\p{N}]/gu, '')].sort().join('');
+// znaczniki powtórzeń (/x2, (x2)) parser zamienia na klamry/liczby — pomijamy je po obu stronach
+const alnum = s => [...s.replace(/:?\/:?\s*(?:x\s*\d+|\d+\s*x)|\(\s*(?:x\s*\d+|\d+\s*x)\s*\)/gi, '').replace(/[^\p{L}\p{N}]/gu, '')].sort().join('');
 const NOTE = /capo\s*\d|^\([^)]*\d[^)]*\)(?:\s*\|.*)?$/i;
 let bad = 0, checked = 0;
 

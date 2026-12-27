@@ -25,7 +25,8 @@ test('trzy śpiewniki z plików .md: komplet pieśni, nazwy, kolejność i brak 
 test('migracja jest bezstratna wobec pierwotnych danych', async () => {
   const { readFile } = await import('node:fs/promises');
   const original = JSON.parse(await readFile(new URL('../data/import-catalog.json', import.meta.url), 'utf8'));
-  const alnum = s => [...s.replace(/[^\p{L}\p{N}]/gu, '')].sort().join('');
+  // znaczniki powtórzeń (/x2, (x2)) parser zamienia na klamry/liczby — pomijamy je po obu stronach
+  const alnum = s => [...s.replace(/:?\/:?\s*(?:x\s*\d+|\d+\s*x)|\(\s*(?:x\s*\d+|\d+\s*x)\s*\)/gi, '').replace(/[^\p{L}\p{N}]/gu, '')].sort().join('');
   const NOTE = /capo\s*\d|^\([^)]*\d[^)]*\)(?:\s*\|.*)?$/i;
   // Sprawdzamy świeżą migrację z danych źródłowych (pliki books/*.md można już dowolnie edytować).
   const dir = mkdtempSync(path.join(tmpdir(), 'spiewnik-migracja-'));
@@ -140,6 +141,39 @@ Tekst
   assert.equal('author' in without, false);
   const { songs: [edited] } = parseBook(`${book()}\n## 1. X\nautor: Zmieniony Autor\n[V1]\nx\n`, 't.md');
   assert.equal(edited.author, 'Zmieniony Autor');
+});
+
+test('powtórzenia: /…/x2 jako klamra, (x2) i /…/x3 w jednym wierszu, /: :/, // //, znacznik w środku wiersza', () => {
+  const { songs: [song], warnings } = parseBook(`${book()}
+## 1. Powtórzenia
+[V1]
+/ Pierwszy wiersz klamry,  || D
+drugi wiersz klamry /x2  || A
+Jeden wiersz (x3)
+/ Jeden wiersz w ukośnikach /x4
+/: Stary zapis
+z dwukropkami :/ x 2
+// Podwójny ukośnik
+koniec //x2
+Duchu Pana, /x2 Gołębico
+Autor/
+/ Klamra
+z wierszem (x2) /x3
+[C]
+/ Otwarta bez zamknięcia
+`, 't.md');
+  assert.deepEqual(warnings, []);
+  const [v, c] = song.sections;
+  assert.deepEqual(v.lines.map(l => [l.t, l.rep ?? 0]), [
+    ['Pierwszy wiersz klamry,', 0], ['drugi wiersz klamry', 0], ['Jeden wiersz', 3], ['Jeden wiersz w ukośnikach', 4],
+    ['Stary zapis', 0], ['z dwukropkami', 0], ['Podwójny ukośnik', 0], ['koniec', 0],
+    ['Duchu Pana, /x2 Gołębico', 0], ['Autor/', 0], ['Klamra', 0], ['z wierszem', 2]
+  ]);
+  assert.deepEqual(v.lines[0].r, ['D']);
+  assert.deepEqual(v.repeats, [{ from: 0, to: 1, n: 2 }, { from: 4, to: 5, n: 2 }, { from: 6, to: 7, n: 2 }, { from: 10, to: 11, n: 3 }]);
+  assert.equal(c.repeats, undefined, 'niezamknięta klamra nie jest rysowana');
+  assert.equal(c.lines[0].t, 'Otwarta bez zamknięcia');
+  assert.equal('repOpen' in c, false);
 });
 
 test('akordy nad tekstem w stylu OpenSong (spacja w pierwszej kolumnie) i szablon książki', async () => {

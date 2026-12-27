@@ -1,5 +1,5 @@
 import { normalize, transpose, songSearchText, searchSongs } from './music.js';
-import { parseBook } from './parser.js';
+import { parseBook, REP_INLINE } from './parser.js';
 import { extractSongBlock, replaceSongBlock } from './editor.js';
 
 const config = window.SPIEWNIK_CONFIG || { mode: 'local' };
@@ -199,6 +199,42 @@ let pendingRestore = false, restoreTimer = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chordName = (chord, amount = shift) => transpose(chord, amount);
 const chordLabel = (value, amount = shift) => String(value ?? '').split(/\s+/).filter(Boolean).map(chord => chordName(chord, amount)).join(' ');
+// Tekst z powtórzeniem frazy w środku wiersza („/x2”, „(x2)”) — znacznik zamieniony na „×2”.
+function lyricText(cls, text) {
+  const span = element('span', cls);
+  let last = 0;
+  for (const m of String(text).matchAll(REP_INLINE)) {
+    span.append(text.slice(last, m.index), element('span', 'rep-inline', '×' + (m[1] || m[2] || m[3] || m[4])));
+    last = m.index + m[0].length;
+  }
+  span.append(text.slice(last));
+  return span;
+}
+function repLine(row, line) {
+  if (!line.rep) return row;
+  const badge = element('span', 'rep-line', '×' + line.rep); badge.setAttribute('aria-label', `powtórz ${line.rep} razy`);
+  row.classList.add('has-rep'); row.prepend(badge); return row;
+}
+// Fragment pieśni z klamrami powtórzeń wielu wierszy (wspólne dla czytnika i podglądu edytora).
+function sectionElement(section, amount, className = 'song-section') {
+  const el = element('div', className); el.dataset.kind = section.k;
+  el.append(element('div', 'stanza-heading', section.label));
+  const blocks = section.repeats ?? [];
+  let target = el, block = null;
+  section.lines.forEach((line, index) => {
+    const start = blocks.find(b => b.from === index);
+    if (start && !block) {
+      block = start; target = element('div', 'repeat-block');
+      const bracket = element('span', 'rep-bracket'); bracket.append(element('span', '', '×' + start.n));
+      bracket.setAttribute('aria-label', `powtórz ${start.n} razy`);
+      target.append(bracket); el.append(target);
+    }
+    target.append(lineElement(line, amount));
+    if (block && index >= block.to) { block = null; target = el; }
+  });
+  return el;
+}
+const hasRepeats = sections => sections.some(s => s.repeats?.length || s.lines.some(l => l.rep));
 function lineElement(line, amount = shift) {
   if (line.i) {
     const row = element('div', 'lyric-line instrumental'), ch = element('span', 'chords', line.i.map(chord => chordName(chord, amount)).join(' '));
@@ -208,24 +244,24 @@ function lineElement(line, amount = shift) {
     const row = element('div', 'lyric-line above');
     for (const part of line.a) {
       const seg = element('span', 'seg');
-      seg.append(element('span', 'seg-chord', part.c ? chordLabel(part.c, amount) : ''), element('span', 'seg-text', part.t));
+      seg.append(element('span', 'seg-chord', part.c ? chordLabel(part.c, amount) : ''), lyricText('seg-text', part.t));
       row.append(seg);
     }
-    return row;
+    return repLine(row, line);
   }
-  const row = element('div', 'lyric-line'); row.append(element('span', 'lyrics', line.t));
+  const row = element('div', 'lyric-line'); row.append(lyricText('lyrics', line.t));
   if (line.r) { const ch = element('span', 'chords', line.r.map(chord => chordName(chord, amount)).join(' ')); ch.setAttribute('aria-label', 'Akordy: ' + ch.textContent); row.append(ch); }
-  return row;
+  return repLine(row, line);
 }
 function renderBody() {
   const body = $('songBody'); body.replaceChildren(); body.classList.toggle('hide-chords', !chords); body.style.setProperty('--song-size', font + 'px');
   let hasChords = false;
   const meta = [current.note, current.capo ? 'capo ' + current.capo : ''].filter(Boolean).join(' | ');
   if (meta) body.append(element('div', 'song-note', meta));
+  body.classList.toggle('has-repeats', hasRepeats(current.sections));
   sectionEls = current.sections.map((section, index) => {
-    const el = element('div', 'song-section' + (index === jumpedIndex ? ' jumped' : '')); el.dataset.kind = section.k;
-    el.append(element('div', 'stanza-heading', section.label));
-    for (const line of section.lines) { if (line.r || line.i || line.a?.some(p => p.c)) hasChords = true; el.append(lineElement(line)); }
+    const el = sectionElement(section, shift, 'song-section' + (index === jumpedIndex ? ' jumped' : ''));
+    if (section.lines.some(line => line.r || line.i || line.a?.some(p => p.c))) hasChords = true;
     body.append(el); return el;
   });
   $('chordToggle').hidden = !hasChords; $('transposeControl').hidden = !hasChords || !chords;
@@ -258,15 +294,18 @@ function setJumped(index) {
 }
 function menuOpen() { return !$('fragMenu').hidden; }
 function closeMenu() { $('fragMenu').hidden = true; $('fragCurrent').setAttribute('aria-expanded', 'false'); }
+function barIndex() { return refSaved !== null && refOrigin !== null ? refOrigin : activeSection; }
 function markMenu() {
-  for (const button of $('fragMenu').children) button.setAttribute('aria-selected', String(Number(button.dataset.index) === activeSection));
+  const selected = barIndex();
+  for (const button of $('fragMenu').children) button.setAttribute('aria-selected', String(Number(button.dataset.index) === selected));
 }
 function updateBar() {
   if (!current) return;
   const count = current.sections.length;
-  $('fragLabel').textContent = current.sections[activeSection]?.label ?? '';
-  $('fragCount').textContent = count > 1 ? `${activeSection + 1}/${count}` : '';
-  const navIndex = refSaved !== null && refOrigin !== null ? refOrigin : activeSection;
+  // Włączony „ref” jest niezależny: pasek dalej pokazuje fragment, do którego wrócimy po odkliknięciu.
+  const navIndex = barIndex();
+  $('fragLabel').textContent = current.sections[navIndex]?.label ?? '';
+  $('fragCount').textContent = count > 1 ? `${navIndex + 1}/${count}` : '';
   $('fragPrev').disabled = navIndex <= 0; $('fragNext').disabled = navIndex >= count - 1;
   const hasRef = current.sections.some(s => s.k === 'C');
   $('refToggle').disabled = !hasRef; $('refToggle').setAttribute('aria-pressed', String(refSaved !== null));
@@ -295,8 +334,7 @@ function jumpTo(index, { keepRef = false } = {}) {
 }
 function stepSection(delta) {
   if (!current) return;
-  const base = refSaved !== null && refOrigin !== null ? refOrigin : activeSection;
-  jumpTo(base + delta);
+  jumpTo(barIndex() + delta);
 }
 function toggleRef() {
   if (refSaved === null) {
@@ -321,7 +359,7 @@ function openMenu() {
     menu.append(item);
   });
   menu.hidden = false; $('fragCurrent').setAttribute('aria-expanded', 'true'); markMenu();
-  const selected = menu.children[activeSection]; selected?.scrollIntoView({ block: 'center' }); selected?.focus({ preventScroll: true });
+  const selected = menu.children[barIndex()]; selected?.scrollIntoView({ block: 'center' }); selected?.focus({ preventScroll: true });
 }
 // Ręczne przewijanie przejmuje kontrolę: zdejmujemy podświetlenie i blokadę, a pasek znów śledzi pozycję.
 function userScrolled() { cancelRestore(); if (jumpedIndex >= 0) setJumped(-1); releaseScroll(); }
@@ -400,7 +438,27 @@ $('installApp').addEventListener('click', async () => {
 updateInstallUi();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* PWA tylko na HTTPS/localhost */ }); });
 $('showChords').addEventListener('change', e => { chords = e.target.checked; persist(); if (current) renderBody(); });
-$('q').addEventListener('input', () => { render(); });
+// Pole wyszukiwania na samej górze ekranu — widać więcej wyników.
+function scrollSearchToTop() {
+  const top = document.querySelector('.intro').getBoundingClientRect().bottom + scrollY;
+  if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: 'auto' });
+}
+function syncSearching() { document.body.classList.toggle('searching', document.activeElement === $('q') || Boolean($('q').value.trim())); }
+function startSearch() {
+  const q = $('q');
+  if (q.value) { q.value = ''; render(); }
+  q.focus({ preventScroll: true }); syncSearching(); scrollSearchToTop();
+}
+$('readerSearch').addEventListener('click', () => {
+  const goesBack = Boolean(location.hash && history.state?.reader);
+  closeReader();
+  startSearch();
+  // history.back() kończy się asynchronicznie i przeglądarka może przywrócić dawną pozycję — ustawiamy ją ponownie.
+  if (goesBack) window.addEventListener('popstate', () => requestAnimationFrame(scrollSearchToTop), { once: true });
+});
+$('q').addEventListener('focus', () => { syncSearching(); requestAnimationFrame(scrollSearchToTop); });
+$('q').addEventListener('blur', syncSearching);
+$('q').addEventListener('input', () => { render(); syncSearching(); });
 $('clear').addEventListener('click', () => { $('q').value = ''; render(); $('q').focus(); });
 $('sort').value = sort; $('sort').addEventListener('change', e => { sort = e.target.value; persist(); render(); });
 $('allTab').addEventListener('click', () => { onlyFavorites = false; render(); });
@@ -573,12 +631,8 @@ function renderEditorPreview(data) {
   if (song.author) root.append(element('div', 'song-author preview-author', song.author));
   const meta = [song.note, song.capo ? 'capo ' + song.capo : ''].filter(Boolean).join(' | ');
   if (meta) root.append(element('div', 'song-note', meta));
-  for (const section of song.sections) {
-    const el = element('div', 'song-section'); el.dataset.kind = section.k;
-    el.append(element('div', 'stanza-heading', section.label));
-    for (const line of section.lines) el.append(lineElement(line, 0));
-    root.append(el);
-  }
+  root.classList.toggle('has-repeats', hasRepeats(song.sections));
+  for (const section of song.sections) root.append(sectionElement(section, 0));
 }
 async function refreshPreview() {
   if (!editor) return;

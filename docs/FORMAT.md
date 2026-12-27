@@ -113,6 +113,25 @@ od pierwszej litery tekstu, czyli `.D` stoi nad „A”.
 
 Akordy zapisujemy po polsku (`h`, `B`, `fis`, `cis`, `Asus4`, `D/Fis`, `(E)`) — transpozycja w czytniku to rozumie.
 
+## 4a. Powtórzenia
+
+Znaczniki powtórzeń widać tylko w edytorze; czytnik pokazuje je graficznie (innym kolorem i cienką czcionką).
+
+```
+/ Pierwszy wiersz powtarzanego fragmentu,  || D G
+ostatni wiersz powtarzanego fragmentu /x2  || A D
+Ten jeden wiersz śpiewamy trzy razy (x3)
+/ Albo tak — też jeden wiersz /x2
+Duchu Pana, /x2 Gołębico nieskalana!
+```
+
+- `/` na początku pierwszego wiersza i `/x2` na końcu ostatniego — powtórzenie kilku wierszy: po lewej klamra `[` z liczbą powtórzeń.
+  Działa też zapis `/: … :/ x 2`, `// … //x2`, `/ x 2`, `/2x`. Samo `/` na końcu (bez liczby) zamyka otwartą klamrę jako ×2.
+- `(x2)` na końcu wiersza (albo `/ … /x2` w jednym wierszu) — powtórzenie tego wiersza: liczba po lewej stronie wiersza.
+- Oba rodzaje można łączyć (wiersz z `(x2)` wewnątrz klamry).
+- `/x2` lub `(x2)` w środku wiersza oznacza powtórzenie frazy i jest pokazywane w tym miejscu jako `×2`.
+- Klamra bez zamknięcia w tym samym fragmencie jest pomijana (ukośnik znika, klamry nie ma).
+
 ## 5. Znaki specjalne i komentarze
 
 - `; komentarz` — linia pomijana.

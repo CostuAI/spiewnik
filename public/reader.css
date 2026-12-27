@@ -93,3 +93,19 @@
   .editor-preview{padding:12px 14px 18px}
   .editor-dialog .dialog-header h2{font-size:24px}
 }
+/* Powtórzenia: klamra „[” z liczbą dla kilku wierszy, liczba po lewej dla jednego wiersza, „×2” w środku wiersza dla frazy. */
+:root{--rep:#5d8296}:root[data-theme=dark]{--rep:#8db4c8}
+.song-body.has-repeats .song-section{padding-left:34px}
+.lyric-line.has-rep{position:relative}
+.repeat-block{position:relative}
+.rep-line,.rep-bracket>span,.rep-inline{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-style:italic;color:var(--rep);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.rep-line{position:absolute;right:calc(100% + 5px);bottom:0;font-size:.55em;line-height:3.36;white-space:nowrap;pointer-events:none}
+.rep-bracket{position:absolute;left:-24px;top:.45em;bottom:.45em;width:5px;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.rep-bracket::before,.rep-bracket::after{content:"";flex:1;width:5px;border-left:1px solid var(--rep);opacity:.75}
+.rep-bracket::before{border-top:1px solid var(--rep);border-top-left-radius:2px}
+.rep-bracket::after{border-bottom:1px solid var(--rep);border-bottom-left-radius:2px}
+.rep-bracket>span{font-size:.5em;line-height:1.5;transform:translateX(calc(-50% + .5px));white-space:nowrap}
+.rep-inline{font-size:.6em;margin:0 .35em}
+.editor-preview.has-repeats .song-section{padding-left:30px}
+@media(max-width:700px){.song-body.has-repeats .song-section{padding-left:32px}}
+@media print{:root{--rep:#555}}

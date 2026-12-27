@@ -33,7 +33,9 @@ ${chordLine('Zwrotka pierwsza', 7)}
 ${inlineLines('Zwrotka druga').join('\n')}
 
 [C]
-${lines('Refren', 6).map(l => l + '  || G D').join('\n')}
+/ ${lines('Refren', 6)[0]}  || G D
+${lines('Refren', 6)[1]} /x2  || G D
+${lines('Refren', 6).slice(2).map((l, i) => l + (i === 0 ? ' (x3)' : '') + '  || G D').join('\n')}
 
 [B]
 Ala || G ma kota
@@ -71,6 +73,22 @@ try {
     assert.equal((await page.locator('.lyric-line.above').first().locator('.seg-text').allTextContents()).join(''), 'Zwrotka pierwsza wiersz numer 1 tej pieśni', 'segmenty składają się w pełny wiersz');
     assert.deepEqual(await page.locator('.lyric-line.above').first().locator('.seg-chord').allTextContents(), ['D', 'A', 'e']);
     assert.ok(await page.locator('.chords').count() > 0, 'akordy po prawej');
+    // powtórzenia: klamra z liczbą dla 2 wierszy refrenu, „×3” przy jednym wierszu, znaczniki niewidoczne w tekście
+    assert.equal(await page.locator('.repeat-block').count(), 1);
+    assert.equal(await page.locator('.repeat-block .lyric-line').count(), 2);
+    assert.equal(await page.locator('.repeat-block .rep-bracket').innerText(), '×2');
+    assert.equal(await page.locator('.rep-line').count(), 1);
+    assert.equal(await page.locator('.rep-line').innerText(), '×3');
+    const repText = await page.locator('#songBody').evaluate(el => [...el.querySelectorAll('.lyrics,.seg-text')].map(e => e.textContent).join('\n'));
+    assert.ok(!/\/|\(x/.test(repText), 'ukośniki i (x3) nie są widoczne w tekście');
+    const repGeo = await page.evaluate(() => {
+      const block = document.querySelector('.repeat-block'), br = block.querySelector('.rep-bracket').getBoundingClientRect(), lines = [...block.querySelectorAll('.lyrics')].map(e => e.getBoundingClientRect());
+      const one = document.querySelector('.rep-line').getBoundingClientRect(), oneText = document.querySelector('.rep-line').parentElement.querySelector('.lyrics').getBoundingClientRect();
+      return { brRight: br.right, brTop: br.top, brBottom: br.bottom, textLeft: lines[0].left, firstTop: lines[0].top, lastBottom: lines[1].bottom, oneRight: one.right, oneTextLeft: oneText.left, oneLeft: one.left, vw: innerWidth, color: getComputedStyle(document.querySelector('.rep-line')).color, textColor: getComputedStyle(document.querySelector('.lyrics')).color };
+    });
+    assert.ok(repGeo.brRight <= repGeo.textLeft && repGeo.brTop >= repGeo.firstTop - 2 && repGeo.brBottom <= repGeo.lastBottom + 2, `klamra po lewej obejmuje wiersze ${JSON.stringify(repGeo)}`);
+    assert.ok(repGeo.oneRight <= repGeo.oneTextLeft && repGeo.oneLeft >= 0, 'liczba powtórzeń wiersza po lewej, na ekranie');
+    assert.notEqual(repGeo.color, repGeo.textColor, 'powtórzenia innym kolorem');
     assert.equal(await page.locator('.song-note').innerText(), '(test)');
     assert.equal(await page.locator('#songAuthor').innerText(), 'jan kowalski', 'autor pod tytułem małymi literami');
     assert.equal(await page.locator('#songAuthor').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');
@@ -152,8 +170,13 @@ try {
     const before = await page.evaluate(() => document.getElementById('readerScroll').scrollTop);
     await page.locator('#refToggle').click();
     assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'true');
-    assert.equal(await label(), 'Refren'); await assertCentered(2, 'ref');
+    await assertCentered(2, 'ref');
     assert.equal(await page.locator('.song-section.jumped .stanza-heading').textContent(), 'Refren');
+    assert.equal(await label(), 'Zwrotka 2', 'ref jest niezależny: pasek pokazuje fragment, do którego wrócimy');
+    assert.equal(await count(), '2/5');
+    await page.locator('#fragCurrent').click();
+    assert.equal(await page.locator('#fragMenu button[aria-selected=true] .frag-item-label').innerText(), 'Zwrotka 2', 'menu przy ref zaznacza fragment powrotu');
+    await page.locator('#fragCurrent').click();
     await page.locator('#refToggle').click();
     await page.waitForTimeout(200);
     assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'false');
@@ -178,7 +201,8 @@ try {
     await page.locator('#fragNext').click();
     assert.equal(await label(), 'Zwrotka 3');
     await page.locator('#refToggle').click();
-    assert.equal(await label(), 'Refren');
+    assert.equal(await label(), 'Zwrotka 3', 'przy ref pasek dalej pokazuje Zwrotkę 3');
+    assert.equal(await page.locator('.song-section.jumped .stanza-heading').textContent(), 'Refren');
     assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#fragNext').isDisabled(), true, '→ przy ref z ostatniego fragmentu jest nadal zablokowane');
     await page.locator('#fragPrev').click();

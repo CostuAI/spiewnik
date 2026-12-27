@@ -28,15 +28,19 @@ jobs:
         run: npm test
       - name: Zbuduj stronę statyczną
         run: npm run build:pages
+      # Publikacja tylko z publicznego repozytorium (prywatne nie ma włączonych GitHub Pages).
       - name: Skonfiguruj GitHub Pages
+        if: ${{ !github.event.repository.private }}
         uses: actions/configure-pages@v5
       - name: Wyślij artefakt strony
+        if: ${{ !github.event.repository.private }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
     needs: build
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -75,6 +75,24 @@ try {
   await page.waitForSelector('.song-card');
   assert.equal(await page.locator('.book-section').count(), 2);
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  // ikona wyszukiwania w czytniku: powrót, wyczyszczone i aktywne pole wyszukiwania na samej górze
+  await page.locator('#q').fill('jezus');
+  await page.locator('.song-link').first().click();
+  await page.waitForSelector('#reader[open]');
+  const navBox = await page.evaluate(() => { const a = document.getElementById('readerClose').getBoundingClientRect(), b = document.getElementById('readerSearch').getBoundingClientRect(); return { aRight: a.right, bLeft: b.left, aTop: a.top, bTop: b.top, bH: b.height, aH: a.height }; });
+  assert.ok(navBox.bLeft >= navBox.aRight - 1 && navBox.bLeft - navBox.aRight < 20, 'lupa tuż po prawej od powrotu');
+  await page.locator('#readerSearch').click();
+  await page.waitForFunction(() => !document.getElementById('reader').open && !location.hash);
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('#q').inputValue(), '');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'q');
+  const searchTop = await page.evaluate(() => document.querySelector('.search-panel').getBoundingClientRect().top);
+  assert.ok(Math.abs(searchTop) <= 1, `pole wyszukiwania na samej górze (${searchTop})`);
+  await page.locator('#q').fill('xyzxyz-brak');
+  await page.waitForTimeout(100);
+  assert.ok(Math.abs(await page.evaluate(() => document.querySelector('.search-panel').getBoundingClientRect().top)) <= 1, 'mało wyników nie zsuwa pola w dół');
+  await page.locator('#q').fill('');
+  await page.locator('#q').blur();
   await page.goto(baseURL + '/#pielgrzyma%3A001');
   await page.waitForSelector('#reader[open]');
   assert.match(await page.locator('#songTitle').innerText(), /Alleluja/);

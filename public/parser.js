@@ -100,6 +100,72 @@ function aboveSegments(chordLine, lyric) {
   return segments.filter(s => s.c || s.t);
 }
 
+// Powtórzenia (znaczniki widoczne tylko w edytorze):
+// - "/ tekst" … "tekst /x2" (też "/: … :/ x 2") — powtórzenie kilku wierszy → klamra z liczbą,
+// - "tekst (x2)" albo "/ tekst /x2" w jednym wierszu — powtórzenie tego wiersza → liczba po lewej,
+// - "/x2" lub "(x2)" w środku wiersza zostaje w tekście (czytnik pokazuje je jako znacznik powtórzenia frazy).
+const REP_COUNT = '(?:x\\s*(\\d+)|(\\d+)\\s*x)';
+const REP_OPEN = new RegExp(`^\\s*\\/{1,2}:?(?!\\s*${REP_COUNT})\\s*`, 'i');
+const REP_CLOSE = new RegExp(`\\s*:?\\/{1,2}\\s*(?:${REP_COUNT})?\\s*$`, 'i');
+const REP_PAREN = new RegExp(`\\s*\\(\\s*${REP_COUNT}\\s*\\)\\s*$`, 'i');
+export const REP_INLINE = new RegExp(`\\s*:?\\/{1,2}:?\\s*${REP_COUNT}|\\(\\s*${REP_COUNT}\\s*\\)`, 'gi');
+const repCount = m => Number(m[1] || m[2]) || 2;
+
+function stripLine(line, re, atStart) {
+  if (line.a) {
+    const segs = line.a;
+    let idx = -1;
+    if (atStart) idx = segs.findIndex(s => s.t.trim());
+    else for (let i = segs.length - 1; i >= 0; i--) if (segs[i].t.trim()) { idx = i; break; }
+    if (idx < 0) return null;
+    const m = re.exec(segs[idx].t); if (!m) return null;
+    segs[idx].t = segs[idx].t.slice(0, m.index) + segs[idx].t.slice(m.index + m[0].length);
+    line.a = segs.filter(s => s.c || s.t);
+    line.t = line.a.map(s => s.t).join('').trim();
+    if (!line.a.some(s => s.c)) delete line.a;
+    return m;
+  }
+  const m = re.exec(line.t); if (!m) return null;
+  line.t = (line.t.slice(0, m.index) + line.t.slice(m.index + m[0].length)).trim();
+  return m;
+}
+
+// Zdejmuje znaczniki powtórzeń z wiersza i zapisuje je jako line.rep / section.repeats. Zwraca false, gdy wiersz był samym znacznikiem.
+function applyRepeats(line, section) {
+  const index = section.lines.length;
+  const opened = Boolean(stripLine(line, REP_OPEN, true));
+  let paren = null, close = null;
+  for (let pass = 0; pass < 2; pass++) {
+    if (!paren) { const m = stripLine(line, REP_PAREN, false); if (m) { paren = repCount(m); continue; } }
+    if (!close) {
+      const m = REP_CLOSE.exec(line.t);
+      // Samo "/" bez liczby zamyka tylko otwartą klamrę (inaczej to zwykły ukośnik w tekście).
+      if (m && (m[1] || m[2] || opened || section.repOpen != null)) { stripLine(line, REP_CLOSE, false); close = repCount(m); continue; }
+    }
+    break;
+  }
+  const empty = !line.t && !line.r && !line.i;
+  const addBlock = (from, to, n) => { if (to >= from) (section.repeats ??= []).push({ from, to, n }); };
+  if (close != null) {
+    if (opened) { if (paren) { addBlock(index, index, close); line.rep = paren; } else line.rep = close; }
+    else if (section.repOpen != null) { addBlock(section.repOpen, empty ? index - 1 : index, close); section.repOpen = null; if (paren) line.rep = paren; }
+    else if (paren) { addBlock(index, index, close); line.rep = paren; }
+    else if (empty && index > 0) section.lines[index - 1].rep = close;
+    else line.rep = close;
+  } else if (empty) {
+    if (opened) section.repOpen = index;
+    else if (paren && index > 0) section.lines[index - 1].rep = paren;
+  } else {
+    if (opened) {
+      // "/ fraza /x2 dalszy tekst" — powtórzenie frazy w środku wiersza, a nie początek klamry.
+      REP_INLINE.lastIndex = 0;
+      if (!REP_INLINE.test(line.t)) section.repOpen = index;
+    }
+    if (paren) line.rep = paren;
+  }
+  return !empty;
+}
+
 export function parseFrontmatter(lines, warn) {
   if (lines[0]?.trim() !== '---') { warn('brak nagłówka pliku (---) z polem name'); return null; }
   const data = {};
@@ -137,6 +203,7 @@ export function parseBook(source, file) {
   const numbers = new Set();
   let song = null, section = null, pending = null, zone = 'meta', state = null, autoNumber = 0;
 
+  const pushLine = line => { if (applyRepeats(line, section)) section.lines.push(line); };
   const flushPending = () => {
     if (pending == null) return;
     const chords = pending.trim().split(/\s+/).filter(Boolean);
@@ -151,6 +218,7 @@ export function parseBook(source, file) {
   const finishSong = () => {
     if (!song) return;
     flushPending();
+    for (const s of song.sections) delete s.repOpen;
     song.sections = song.sections.filter(s => s.lines.length);
     if (!song.sections.length) warn(`„${song.number}. ${song.title}” nie ma tekstu — pomijam`);
     else if (numbers.has(song.number)) warn(`powtórzony numer ${song.number} („${song.title}”) — pomijam`);
@@ -207,23 +275,23 @@ export function parseBook(source, file) {
         let lyric = content.replace(/\s+$/, '');
         if (lyric.startsWith(' ')) lyric = lyric.slice(1);
         line = { t: lyric.trim() };
-        if (!pending.trim()) { section.lines.push(line); pending = null; continue; }
+        if (!pending.trim()) { pushLine(line); pending = null; continue; }
         line.a = aboveSegments(pending, lyric);
-        section.lines.push(line); pending = null; continue;
+        pushLine(line); pending = null; continue;
       }
-      if (!pending.trim()) { section.lines.push(line); pending = null; continue; }
+      if (!pending.trim()) { pushLine(line); pending = null; continue; }
       line.a = aboveSegments(pending, line.t);
       if (hadChords) warn(`linia ${n + 1}: akordy nad tekstem i w linii naraz — akordy z linii pomijam`);
-      section.lines.push(line);
+      pushLine(line);
       pending = null;
       continue;
     }
     const parsed = parseChordLine(content, warn, n + 1);
     if (parsed.i) section.lines.push({ t: '', i: parsed.i });
     else if (parsed.t) {
-      if (parsed.a) section.lines.push({ t: parsed.t, a: parsed.a });
-      else if (parsed.r) section.lines.push({ t: parsed.t, r: parsed.r });
-      else section.lines.push({ t: parsed.t });
+      if (parsed.a) pushLine({ t: parsed.t, a: parsed.a });
+      else if (parsed.r) pushLine({ t: parsed.t, r: parsed.r });
+      else pushLine({ t: parsed.t });
     }
   }
   finishSong();
