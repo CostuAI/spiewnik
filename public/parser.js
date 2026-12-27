@@ -109,6 +109,9 @@ const REP_OPEN = new RegExp(`^\\s*\\/{1,2}:?(?!\\s*${REP_COUNT})\\s*`, 'i');
 const REP_CLOSE = new RegExp(`\\s*:?\\/{1,2}\\s*(?:${REP_COUNT})?\\s*$`, 'i');
 const REP_PAREN = new RegExp(`\\s*\\(\\s*${REP_COUNT}\\s*\\)\\s*$`, 'i');
 export const REP_INLINE = new RegExp(`\\s*:?\\/{1,2}:?\\s*${REP_COUNT}|\\(\\s*${REP_COUNT}\\s*\\)`, 'gi');
+// Początek frazy w środku wiersza: „Ala / ma kota /x2” (ukośnik otoczony spacjami, nie będący zamknięciem).
+export const REP_PHRASE_OPEN = new RegExp(`(?<=^|\\s)\\/{1,2}:?(?!\\s*${REP_COUNT})(?=\\s+\\S)`, 'gi');
+const hasPhrase = text => { REP_INLINE.lastIndex = 0; REP_PHRASE_OPEN.lastIndex = 0; return REP_INLINE.test(text) || REP_PHRASE_OPEN.test(text); };
 const repCount = m => Number(m[1] || m[2]) || 2;
 
 function stripLine(line, re, atStart) {
@@ -140,7 +143,9 @@ function applyRepeats(line, section) {
     if (!close) {
       const m = REP_CLOSE.exec(line.t);
       // Samo "/" bez liczby zamyka tylko otwartą klamrę (inaczej to zwykły ukośnik w tekście).
-      if (m && (m[1] || m[2] || opened || section.repOpen != null)) { stripLine(line, REP_CLOSE, false); close = repCount(m); continue; }
+      // „Dzisiaj jest dzień, /x2 który dał nam Pan, /x2” — końcowe /x2 też zamyka frazę, a nie cały wiersz.
+      const phrase = m && !opened && section.repOpen == null && hasPhrase(line.t.slice(0, m.index));
+      if (m && !phrase && (m[1] || m[2] || opened || section.repOpen != null)) { stripLine(line, REP_CLOSE, false); close = repCount(m); continue; }
     }
     break;
   }
@@ -158,8 +163,7 @@ function applyRepeats(line, section) {
   } else {
     if (opened) {
       // "/ fraza /x2 dalszy tekst" — powtórzenie frazy w środku wiersza, a nie początek klamry.
-      REP_INLINE.lastIndex = 0;
-      if (!REP_INLINE.test(line.t)) section.repOpen = index;
+      if (!hasPhrase(line.t)) section.repOpen = index;
     }
     if (paren) line.rep = paren;
   }

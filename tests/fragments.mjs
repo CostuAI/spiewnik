@@ -38,6 +38,8 @@ ${lines('Refren', 6)[1]} /x2  || G D
 ${lines('Refren', 6).slice(2).map((l, i) => l + (i === 0 ? ' (x3)' : '') + '  || G D').join('\n')}
 
 [B]
+/ Duchu Pana, /x2 Gołę||D bico nieskalana
+Dzisiaj jest dzień, /x2 który dał nam Pan, /x2
 Ala || G ma kota
 To Bóg jest naszym boh||G aterem,
 ${lines('Bridge', 3).join('\n')}
@@ -89,6 +91,25 @@ try {
     assert.ok(repGeo.brRight <= repGeo.textLeft && repGeo.brTop >= repGeo.firstTop - 2 && repGeo.brBottom <= repGeo.lastBottom + 2, `klamra po lewej obejmuje wiersze ${JSON.stringify(repGeo)}`);
     assert.ok(repGeo.oneRight <= repGeo.oneTextLeft && repGeo.oneLeft >= 0, 'liczba powtórzeń wiersza po lewej, na ekranie');
     assert.notEqual(repGeo.color, repGeo.textColor, 'powtórzenia innym kolorem');
+    const repSize = await page.evaluate(() => [getComputedStyle(document.querySelector('.rep-line')).fontSize, getComputedStyle(document.querySelector('.rep-bracket>span')).fontSize, getComputedStyle(document.querySelector('.lyrics')).fontSize]);
+    assert.equal(new Set(repSize).size, 1, `powtórzenia wielkości tekstu pieśni ${repSize}`);
+    // powtórzenie frazy w środku wiersza: | fraza | ×2, także przez segmenty z akordami
+    const phrases = await page.evaluate(() => [...document.querySelectorAll('.lyric-line')].filter(l => l.querySelector('.rep-count')).map(l => ({
+      text: [...l.querySelectorAll('.lyrics,.seg-text')].map(e => e.textContent).join(''),
+      bars: l.querySelectorAll('.rep-bar').length,
+      order: [...l.querySelectorAll('.rep-bar,.rep-count')].map(e => e.classList.contains('rep-count') ? e.textContent : e.classList[1])
+    })));
+    assert.deepEqual(phrases, [
+      { text: 'Duchu Pana,×2 Gołębico nieskalana', bars: 2, order: ['start', 'end', '×2'] },
+      { text: 'Dzisiaj jest dzień,×2 który dał nam Pan,×2', bars: 4, order: ['start', 'end', '×2', 'start', 'end', '×2'] }
+    ]);
+    const barGeo = await page.evaluate(() => {
+      const line = [...document.querySelectorAll('.lyric-line')].find(l => l.textContent.startsWith('Dzisiaj'));
+      const [s1, e1] = [...line.querySelectorAll('.rep-bar')].map(b => b.getBoundingClientRect());
+      const range = document.createRange(); const node = line.querySelector('.lyrics').childNodes[1]; range.selectNodeContents(node); const t = range.getBoundingClientRect();
+      return { s1: s1.left, e1: e1.left, tl: t.left, tr: t.right, h: s1.height };
+    });
+    assert.ok(barGeo.s1 <= barGeo.tl && barGeo.e1 >= barGeo.tr - 1 && barGeo.h > 8, `kreski obejmują frazę ${JSON.stringify(barGeo)}`);
     assert.equal(await page.locator('.song-note').innerText(), '(test)');
     assert.equal(await page.locator('#songAuthor').innerText(), 'jan kowalski', 'autor pod tytułem małymi literami');
     assert.equal(await page.locator('#songAuthor').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');

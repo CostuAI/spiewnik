@@ -1,5 +1,5 @@
 import { normalize, transpose, songSearchText, searchSongs } from './music.js';
-import { parseBook, REP_INLINE } from './parser.js';
+import { parseBook, REP_INLINE, REP_PHRASE_OPEN } from './parser.js';
 import { extractSongBlock, replaceSongBlock } from './editor.js';
 
 const config = window.SPIEWNIK_CONFIG || { mode: 'local' };
@@ -199,16 +199,50 @@ let pendingRestore = false, restoreTimer = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chordName = (chord, amount = shift) => transpose(chord, amount);
 const chordLabel = (value, amount = shift) => String(value ?? '').split(/\s+/).filter(Boolean).map(chord => chordName(chord, amount)).join(' ');
-// Tekst z powtórzeniem frazy w środku wiersza („/x2”, „(x2)”) — znacznik zamieniony na „×2”.
-function lyricText(cls, text) {
-  const span = element('span', cls);
-  let last = 0;
-  for (const m of String(text).matchAll(REP_INLINE)) {
-    span.append(text.slice(last, m.index), element('span', 'rep-inline', '×' + (m[1] || m[2] || m[3] || m[4])));
-    last = m.index + m[0].length;
+// Powtórzenie frazy w środku wiersza: „/ fraza /x2” lub „fraza /x2” → | fraza | ×2.
+// Początek frazy: ukośnik otwierający, koniec poprzedniej frazy albo początek wiersza.
+function phrasePlan(text) {
+  const closers = [...text.matchAll(REP_INLINE)].map(m => ({ at: m.index, end: m.index + m[0].length, n: m[1] || m[2] || m[3] || m[4] }));
+  if (!closers.length) return null;
+  const openers = [...text.matchAll(REP_PHRASE_OPEN)].map(m => ({ at: m.index, end: m.index + m[0].length }))
+    .filter(o => !closers.some(c => o.at >= c.at && o.at < c.end));
+  const plan = { remove: [], starts: [], ends: [] };
+  let prev = 0;
+  for (const c of closers) {
+    const opener = openers.filter(o => o.at >= prev && o.end <= c.at).pop();
+    let from = opener ? opener.end : prev;
+    if (opener) plan.remove.push([opener.at, opener.end]);
+    while (from < c.at && /\s/.test(text[from])) from++;
+    plan.starts.push(from); plan.ends.push({ at: c.at, n: c.n }); plan.remove.push([c.at, c.end]);
+    prev = c.end;
   }
-  span.append(text.slice(last));
-  return span;
+  return plan;
+}
+function repBar(end = false) { const bar = element('span', end ? 'rep-bar end' : 'rep-bar start'); bar.setAttribute('aria-hidden', 'true'); return bar; }
+// Wiersz (lub jego segmenty z akordami) z kreskami frazy; offset = położenie fragmentu w całym wierszu.
+function lyricPieces(texts, cls) {
+  const full = texts.join(''), plan = phrasePlan(full);
+  let offset = 0;
+  return texts.map((text, index) => {
+    const span = element('span', cls), from = offset, to = offset + text.length, last = index === texts.length - 1;
+    offset = to;
+    if (!plan) { span.textContent = text; return span; }
+    const cuts = new Set([from, to]);
+    for (const [a, b] of plan.remove) { cuts.add(Math.max(from, Math.min(to, a))); cuts.add(Math.max(from, Math.min(to, b))); }
+    for (const p of plan.starts) if (p >= from && (p < to || (last && p === to))) cuts.add(p);
+    for (const e of plan.ends) if (e.at > from && e.at <= to || (index === 0 && e.at === 0)) cuts.add(e.at);
+    const points = [...cuts].sort((a, b) => a - b);
+    points.forEach((p, i) => {
+      for (const e of plan.ends) if (e.at === p && (p > from || index === 0) && p <= to) {
+        span.append(repBar(true));
+        const count = element('span', 'rep-count', '×' + e.n); count.setAttribute('aria-label', `powtórz ${e.n} razy`); span.append(count);
+      }
+      if (plan.starts.includes(p) && p >= from && (p < to || (last && p === to))) span.append(repBar());
+      const next = points[i + 1]; if (next === undefined) return;
+      if (!plan.remove.some(([a, b]) => p >= a && next <= b)) span.append(full.slice(p, next));
+    });
+    return span;
+  });
 }
 function repLine(row, line) {
   if (!line.rep) return row;
@@ -241,15 +275,15 @@ function lineElement(line, amount = shift) {
     ch.setAttribute('aria-label', 'Akordy: ' + ch.textContent); row.append(ch); return row;
   }
   if (line.a) {
-    const row = element('div', 'lyric-line above');
-    for (const part of line.a) {
+    const row = element('div', 'lyric-line above'), texts = lyricPieces(line.a.map(part => part.t), 'seg-text');
+    line.a.forEach((part, i) => {
       const seg = element('span', 'seg');
-      seg.append(element('span', 'seg-chord', part.c ? chordLabel(part.c, amount) : ''), lyricText('seg-text', part.t));
+      seg.append(element('span', 'seg-chord', part.c ? chordLabel(part.c, amount) : ''), texts[i]);
       row.append(seg);
-    }
+    });
     return repLine(row, line);
   }
-  const row = element('div', 'lyric-line'); row.append(lyricText('lyrics', line.t));
+  const row = element('div', 'lyric-line'); row.append(lyricPieces([line.t], 'lyrics')[0]);
   if (line.r) { const ch = element('span', 'chords', line.r.map(chord => chordName(chord, amount)).join(' ')); ch.setAttribute('aria-label', 'Akordy: ' + ch.textContent); row.append(ch); }
   return repLine(row, line);
 }

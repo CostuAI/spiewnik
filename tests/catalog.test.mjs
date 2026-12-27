@@ -156,6 +156,8 @@ z dwukropkami :/ x 2
 // Podwójny ukośnik
 koniec //x2
 Duchu Pana, /x2 Gołębico
+Dzisiaj jest dzień, /x2 który dał nam Pan, /x2
+Ala / ma kota /x2
 Autor/
 / Klamra
 z wierszem (x2) /x3
@@ -167,10 +169,11 @@ z wierszem (x2) /x3
   assert.deepEqual(v.lines.map(l => [l.t, l.rep ?? 0]), [
     ['Pierwszy wiersz klamry,', 0], ['drugi wiersz klamry', 0], ['Jeden wiersz', 3], ['Jeden wiersz w ukośnikach', 4],
     ['Stary zapis', 0], ['z dwukropkami', 0], ['Podwójny ukośnik', 0], ['koniec', 0],
-    ['Duchu Pana, /x2 Gołębico', 0], ['Autor/', 0], ['Klamra', 0], ['z wierszem', 2]
+    ['Duchu Pana, /x2 Gołębico', 0], ['Dzisiaj jest dzień, /x2 który dał nam Pan, /x2', 0], ['Ala / ma kota /x2', 0],
+    ['Autor/', 0], ['Klamra', 0], ['z wierszem', 2]
   ]);
   assert.deepEqual(v.lines[0].r, ['D']);
-  assert.deepEqual(v.repeats, [{ from: 0, to: 1, n: 2 }, { from: 4, to: 5, n: 2 }, { from: 6, to: 7, n: 2 }, { from: 10, to: 11, n: 3 }]);
+  assert.deepEqual(v.repeats, [{ from: 0, to: 1, n: 2 }, { from: 4, to: 5, n: 2 }, { from: 6, to: 7, n: 2 }, { from: 12, to: 13, n: 3 }]);
   assert.equal(c.repeats, undefined, 'niezamknięta klamra nie jest rysowana');
   assert.equal(c.lines[0].t, 'Otwarta bez zamknięcia');
   assert.equal('repOpen' in c, false);
