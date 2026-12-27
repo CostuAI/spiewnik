@@ -23,6 +23,7 @@ subtitle: Test
 ---
 
 ## 1. Pieśń z akordami nad tekstem
+autor: Jan Kowalski
 nota: (test)
 
 [V1]
@@ -71,6 +72,13 @@ try {
     assert.deepEqual(await page.locator('.lyric-line.above').first().locator('.seg-chord').allTextContents(), ['D', 'A', 'e']);
     assert.ok(await page.locator('.chords').count() > 0, 'akordy po prawej');
     assert.equal(await page.locator('.song-note').innerText(), '(test)');
+    assert.equal(await page.locator('#songAuthor').innerText(), 'jan kowalski', 'autor pod tytułem małymi literami');
+    assert.equal(await page.locator('#songAuthor').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');
+    const authorPos = await page.evaluate(() => {
+      const h = document.getElementById('songTitle').getBoundingClientRect(), a = document.getElementById('songAuthor').getBoundingClientRect(), c = document.querySelector('.song-controls').getBoundingClientRect();
+      return { titleBottom: h.bottom, authorTop: a.top, authorBottom: a.bottom, controlsTop: c.top };
+    });
+    assert.ok(authorPos.authorTop >= authorPos.titleBottom - 1 && authorPos.authorBottom <= authorPos.controlsTop + 1, 'autor jest pod tytułem, nad przyciskami');
     await page.locator('#chordToggle').click();
     assert.equal(await page.locator('.seg-chord').first().isVisible(), false, 'ukrywanie akordów obejmuje akordy nad tekstem');
     await page.locator('#chordToggle').click();
@@ -153,10 +161,30 @@ try {
     assert.equal(await label(), 'Zwrotka 2', 'pasek wraca do fragmentu z zapamiętanej pozycji');
     assert.equal(await page.locator('.song-section.jumped .stanza-heading').textContent(), 'Zwrotka 2', 'powrót podświetla fragment z zapamiętanej pozycji');
     await assertCentered(1, 'powrót z ref');
-    // ref wyłączany innym skokiem: nie wracamy do starego miejsca
+    // strzałki przy włączonym ref liczą od fragmentu sprzed ref, tak jakby najpierw odkliknąć ref
+    await page.locator('#refToggle').click();
+    await page.locator('#fragPrev').click();
+    assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await label(), 'Zwrotka 1', '← przy ref cofa od Zwrotki 2 (sprzed ref), nie od refrenu');
+    await assertCentered(0, 'ref → ← od Zwrotki 2');
+    await page.locator('#fragNext').click();
+    assert.equal(await label(), 'Zwrotka 2');
     await page.locator('#refToggle').click();
     await page.locator('#fragNext').click();
     assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await label(), 'Refren', '→ przy ref idzie od Zwrotki 2 do refrenu, nie do Bridge');
+    await assertCentered(2, 'ref → → od Zwrotki 2');
+    await page.locator('#fragNext').click();
+    await page.locator('#fragNext').click();
+    assert.equal(await label(), 'Zwrotka 3');
+    await page.locator('#refToggle').click();
+    assert.equal(await label(), 'Refren');
+    assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#fragNext').isDisabled(), true, '→ przy ref z ostatniego fragmentu jest nadal zablokowane');
+    await page.locator('#fragPrev').click();
+    assert.equal(await page.locator('#refToggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await label(), 'Bridge', '← przy ref z ostatniego fragmentu cofa do przedostatniego');
+    await assertCentered(3, 'ref ze Zwrotki 3 → ←');
 
     // menu wyboru fragmentu
     await page.locator('#fragCurrent').click();
@@ -219,6 +247,8 @@ try {
 
     // podgląd sformatowany po prawej, na żywo
     await page.waitForFunction(() => document.querySelector('#editorPreview .preview-song-title')?.textContent.includes('Pieśń z akordami'));
+    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'jan kowalski');
+    assert.equal(await page.locator('#editorPreview .preview-author').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');
     assert.ok(await page.locator('#editorPreview .stanza-heading').count() >= 5, 'podgląd ma fragmenty');
     assert.ok(await page.locator('#editorPreview .seg-chord').count() > 5, 'podgląd ma sformatowane akordy');
     assert.equal(await page.locator('#editorPreview').evaluate(el => el.textContent.includes('||')), false, 'podgląd bez surowych znaczników');
@@ -229,16 +259,19 @@ try {
     assert.ok(layout.bLeft >= layout.aRight - 1 && Math.abs(layout.aTop - layout.bTop) <= 2, 'na komputerze kod i podgląd obok siebie');
     assert.ok(await page.locator('#viewPreview').isVisible() === false, 'przełącznik kod/podgląd tylko na telefonie');
 
-    const edited = raw.replace('## 1. Pieśń z akordami nad tekstem', '## 1. Pieśń po edycji').replace('Zwrotka pierwsza wiersz numer 1', 'Nowa zwrotka pierwsza wiersz numer 1');
+    const edited = raw.replace('## 1. Pieśń z akordami nad tekstem', '## 1. Pieśń po edycji').replace('autor: Jan Kowalski', 'autor: Anna Nowak').replace('Zwrotka pierwsza wiersz numer 1', 'Nowa zwrotka pierwsza wiersz numer 1');
     await page.locator('#editorText').fill(edited);
     await page.waitForFunction(() => document.querySelector('#editorPreview .preview-song-title')?.textContent.includes('Pieśń po edycji'), null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'anna nowak', null, { timeout: 5000 });
     await page.waitForFunction(() => [...document.querySelectorAll('#editorPreview .seg-text')].map(e => e.textContent).join('').includes('Nowa zwrotka pierwsza'), null, { timeout: 5000 });
     await page.locator('#editorSave').click();
     await page.waitForSelector('#editorDialog', { state: 'hidden' });
     await page.waitForFunction(() => document.getElementById('readerLabel').textContent === '1. Pieśń po edycji');
+    assert.equal(await page.locator('#songAuthor').innerText(), 'anna nowak');
     assert.equal((await page.locator('.song-article .lyric-line.above').first().locator('.seg-text').allTextContents()).join(''), 'Nowa zwrotka pierwsza wiersz numer 1 tej pieśni');
     const onDisk = await readFile(path.join(dir, 'nowy.md'), 'utf8');
     assert.match(onDisk, /## 1\. Pieśń po edycji/);
+    assert.match(onDisk, /^autor: Anna Nowak$/m);
     assert.match(onDisk, /^name: Nowy zbiór/m, 'nagłówek pliku i reszta śpiewnika bez zmian');
     assert.match(onDisk, /\[B\]/); assert.match(onDisk, /\[V3\]/);
 

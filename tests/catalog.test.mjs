@@ -90,6 +90,7 @@ test('fragmenty: V/C/B/P/T/I/O, numeracja, aliasy i własne nazwy', () => {
 test('akordy po prawej (||), nad tekstem (.), wiersz instrumentalny i znak ucieczki', () => {
   const { songs: [song], warnings } = parseBook(`${book()}
 ## 1. Akordy
+autor: Jan Kowalski
 capo: 2
 nota: (Jan 3, 16)
 ; komentarz pomijany
@@ -107,7 +108,7 @@ Wiersz z akordem na początku
 ab
 `, 't.md');
   assert.deepEqual(warnings, []);
-  assert.equal(song.capo, '2'); assert.equal(song.note, '(Jan 3, 16)');
+  assert.equal(song.capo, '2'); assert.equal(song.note, '(Jan 3, 16)'); assert.equal(song.author, 'Jan Kowalski');
   const [v1, c] = song.sections;
   assert.deepEqual(v1.lines[0], { t: 'Pierwszy wiersz', r: ['D', 'G'] });
   assert.deepEqual(v1.lines[1], { t: 'Drugi wiersz', a: [{ c: 'D', t: 'Drugi ' }, { c: 'A', t: 'wiersz' }] });
@@ -120,6 +121,27 @@ ab
   assert.equal(c.lines[1].t, 'ab');
 });
 
+test('metadane pieśni: autor i alias author trafiają do katalogu, brak autora nie tworzy pola', () => {
+  const { songs: [withAuthor, withAlias, without] } = parseBook(`${book()}
+## 1. Pierwsza
+autor: Jan Kowalski
+[V1]
+Tekst
+## 2. Druga
+author: Anna Nowak
+[V1]
+Tekst
+## 3. Trzecia
+[V1]
+Tekst
+`, 't.md');
+  assert.equal(withAuthor.author, 'Jan Kowalski');
+  assert.equal(withAlias.author, 'Anna Nowak');
+  assert.equal('author' in without, false);
+  const { songs: [edited] } = parseBook(`${book()}\n## 1. X\nautor: Zmieniony Autor\n[V1]\nx\n`, 't.md');
+  assert.equal(edited.author, 'Zmieniony Autor');
+});
+
 test('akordy nad tekstem w stylu OpenSong (spacja w pierwszej kolumnie) i szablon książki', async () => {
   const { songs: [song] } = parseBook(`${book()}\n## 1. X\n[V1]\n.D    A\n Ala ma kota\n.G\nBez spacji\n`, 't.md');
   assert.deepEqual(song.sections[0].lines[0], { t: 'Ala ma kota', a: [{ c: 'D', t: 'Ala m' }, { c: 'A', t: 'a kota' }] });
@@ -128,6 +150,7 @@ test('akordy nad tekstem w stylu OpenSong (spacja w pierwszej kolumnie) i szablo
   const template = parseBook(await readFile(new URL('../books/_szablon.md', import.meta.url), 'utf8'), '_szablon.md');
   assert.deepEqual(template.warnings, []);
   assert.equal(template.songs.length, 2);
+  assert.equal(template.songs[0].author, 'Autor pieśni');
   assert.deepEqual(template.songs[1].sections.map(s => s.label), ['Intro', 'Zwrotka 1', 'Przedrefren', 'Refren', 'Bridge', 'Tag']);
   assert.deepEqual(template.songs[1].sections[1].lines[0].a, [{ t: 'Chwalcie ' }, { c: 'D', t: 'Pana, ' }, { c: 'G', t: 'wszyscy ludzie' }], 'szablon: akordy w środku wiersza');
   assert.deepEqual(template.songs[1].sections[1].lines[1].a, [{ c: 'e', t: 'Niech się ' }, { c: 'G', t: 'raduje ca' }, { c: 'D', t: 'ła ziemia' }], 'szablon: akordy nad tekstem');

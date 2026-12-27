@@ -20,8 +20,15 @@ assert.equal(catalog.books.length, 3);
 assert.equal(catalog.songs.length, 1359);
 assert.deepEqual(catalog.warnings, []);
 assert.equal(JSON.parse((await readFile(path.join(siteDir, 'config.js'), 'utf8')).replace(/^window\.SPIEWNIK_CONFIG = /, '').replace(/;\s*$/, '')).mode, 'static');
+const builtManifest = JSON.parse(await readFile(path.join(siteDir, 'manifest.webmanifest'), 'utf8'));
+assert.equal(builtManifest.display, 'standalone');
+assert.equal(builtManifest.start_url, './');
+assert.equal(builtManifest.scope, './');
+assert.ok(builtManifest.icons.every(i => i.src.startsWith('./icon-') && i.type === 'image/png'));
+assert.ok((await readFile(path.join(siteDir, 'sw.js'), 'utf8')).includes("fetch"));
+assert.equal(await readFile(path.join(siteDir, '.nojekyll'), 'utf8'), '');
 
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 let apiRequests = 0;
 const server = http.createServer(async (req, res) => {
   try {
@@ -89,6 +96,35 @@ try {
   assert.equal(await page.locator('.book-section').count(), 3);
   assert.equal(await page.locator('.song-card').count(), 1359);
   assert.match(await page.locator('#summary').innerText(), /1359/);
+
+  // PWA pod podścieżką: manifest, ikony, service worker i przycisk instalacji na dole Ustawień.
+  const pwa = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel="manifest"]');
+    const response = await fetch(link.href);
+    const manifest = await response.json();
+    const icons = await Promise.all(manifest.icons.map(async icon => {
+      const res = await fetch(new URL(icon.src, link.href));
+      return { sizes: icon.sizes, status: res.status, type: res.headers.get('content-type') };
+    }));
+    const registration = await Promise.race([navigator.serviceWorker.ready, new Promise(resolve => setTimeout(() => resolve(null), 8000))]);
+    let precached = false;
+    if (registration) {
+      const keys = await caches.keys();
+      for (const key of keys) { const cache = await caches.open(key); if (await cache.match(location.origin + '/spiewnik-test/index.html')) precached = true; }
+    }
+    return { href: link.href, manifest, icons, scope: registration?.scope, active: Boolean(registration?.active), precached };
+  });
+  assert.equal(pwa.href, base + '/spiewnik-test/manifest.webmanifest');
+  assert.equal(pwa.manifest.display, 'standalone');
+  assert.equal(pwa.scope, base + '/spiewnik-test/');
+  assert.equal(pwa.active, true, 'service worker aktywny w podścieżce');
+  assert.equal(pwa.precached, true, 'powłoka aplikacji w pamięci podręcznej');
+  assert.deepEqual(pwa.icons.map(i => [i.sizes, i.status, i.type]), [['192x192', 200, 'image/png'], ['512x512', 200, 'image/png'], ['512x512', 200, 'image/png']]);
+  await page.locator('#settingsOpen').click();
+  assert.equal(await page.locator('#settingsDone').count(), 0);
+  assert.equal(await page.locator('#settings > *').last().getAttribute('id'), 'installApp');
+  assert.match(await page.locator('#installApp').innerText(), /Zainstaluj jako aplikację/);
+  await page.locator('#settingsClose').click();
 
   await page.locator('.song-link[href="#moj%3A1"]').click();
   await page.waitForSelector('#reader[open]');

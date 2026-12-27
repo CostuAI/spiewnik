@@ -16,6 +16,16 @@ try {
   assert.equal(await page.locator('.book-section').count(), 3);
   assert.match(await page.locator('#summary').innerText(), /1359/);
   assert.match(await page.locator('.section-heading h2').first().innerText(), /Śpiewnik Płocki/);
+  const manifest = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel="manifest"]');
+    return { href: link?.href, data: await (await fetch(link.href)).json() };
+  });
+  assert.match(manifest.href, /\/manifest\.webmanifest$/);
+  assert.equal(manifest.data.display, 'standalone');
+  assert.equal(manifest.data.name, 'Śpiewnik — pieśni w jednym miejscu');
+  assert.deepEqual(manifest.data.icons.map(i => [i.sizes, i.type]), [['192x192', 'image/png'], ['512x512', 'image/png'], ['512x512', 'image/png']]);
+  assert.ok(manifest.data.icons.some(i => i.purpose === 'maskable'));
+  assert.equal(await page.locator('link[rel="apple-touch-icon"]').count(), 1);
   await page.screenshot({ path: new URL('../test-results/desktop.png', import.meta.url).pathname });
   await page.locator('#q').fill('zywot wieczny');
   assert.equal(await page.locator('.section-empty').count(), 0);
@@ -43,7 +53,23 @@ try {
   await page.locator('#settingsOpen').click();
   await page.getByRole('switch', { name: 'Pokaż Śpiewnik Roxroth', exact: true }).uncheck();
   await page.getByRole('switch', { name: 'Tryb ciemny', exact: true }).check();
-  await page.locator('#settingsDone').click();
+  assert.equal(await page.locator('#settingsDone').count(), 0, 'zamiast „Gotowe” jest instalacja aplikacji');
+  assert.equal(await page.locator('#settings > *').last().getAttribute('id'), 'installApp', 'instalacja na samym dole ustawień');
+  assert.equal(await page.locator('#installApp').innerText(), 'Zainstaluj jako aplikację');
+  await page.evaluate(() => {
+    window.__installPromptCalls = 0;
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    event.prompt = () => { window.__installPromptCalls++; };
+    event.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' });
+    window.dispatchEvent(event);
+  });
+  await page.locator('#installApp').click();
+  await page.waitForFunction(() => window.__installPromptCalls === 1);
+  assert.equal(await page.locator('#installHelp').isVisible(), false);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  assert.equal(await page.locator('#installApp').isDisabled(), true);
+  assert.match(await page.locator('#installApp').innerText(), /Aplikacja jest już zainstalowana/);
+  await page.locator('#settingsClose').click();
   assert.equal(await page.locator('.book-section').count(), 2);
   await page.reload();
   await page.waitForSelector('.song-card');
@@ -52,6 +78,7 @@ try {
   await page.goto(baseURL + '/#pielgrzyma%3A001');
   await page.waitForSelector('#reader[open]');
   assert.match(await page.locator('#songTitle').innerText(), /Alleluja/);
+  assert.equal(await page.locator('#songAuthor').isVisible(), false, 'brak autora ukrywa wiersz pod tytułem');
   assert.ok(await page.locator('.stanza-heading').count() > 0);
   assert.equal(await page.locator('#chordToggle').isVisible(), false);
   await page.locator('#readerClose').click();
@@ -72,6 +99,13 @@ try {
   assert.match(await phone.locator('#songTitle').innerText(), /Alleluja, Jezus/);
   await phone.goBack();
   await phone.waitForFunction(() => !document.getElementById('reader').open);
+  await phone.locator('#settingsOpen').tap();
+  await phone.waitForSelector('#settings[open]');
+  assert.equal(await phone.locator('#settingsDone').count(), 0);
+  assert.equal(await phone.locator('#installApp').isVisible(), true);
+  assert.match(await phone.locator('#installApp').innerText(), /Zainstaluj jako aplikację/);
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Brak poziomego przewijania ustawień na telefonie');
+  await phone.locator('#settingsClose').tap();
   await mobile.close();
   assert.deepEqual(errors, [], 'Brak błędów JavaScript i sieci');
   console.log('OK: desktop, mobile, 3 źródła, wyszukiwanie, akordy, transpozycja, ulubione, ustawienia, motyw, trwałość, linki, historia i udostępnianie HTTP.');

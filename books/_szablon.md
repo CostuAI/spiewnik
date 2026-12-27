@@ -10,6 +10,7 @@ Pełny opis formatu: docs/FORMAT.md. Plik zaczynający się od _ jest ignorowany
 Żeby dodać śpiewnik: skopiuj ten plik jako np. books/moj-nowy.md i zmień pole name.
 
 ## 1. Pieśń z akordami po prawej stronie
+autor: Autor pieśni
 capo: 2
 nota: (Jan 3, 16)
 

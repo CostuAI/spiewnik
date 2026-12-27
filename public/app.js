@@ -21,6 +21,7 @@ const paths = {
   link: '<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(0 1) scale(.94)"/>',
   print: '<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6z"/><path d="M17 10h1"/>',
   music: '<path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+  install: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/>'
 };
 function icon(name, filled = false) { return `<svg viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.book}</svg>`; }
@@ -175,6 +176,7 @@ function showSettings() {
     row.append(info, input); root.append(row);
   }
   $('darkMode').checked = dark; $('showChords').checked = chords;
+  $('installHelp').hidden = true; updateInstallUi();
   $('importDate').textContent = 'Biblioteka zaktualizowana: ' + new Date(catalog.updatedAt).toLocaleString('pl-PL') + '.';
   const warnings = $('libraryWarnings'); warnings.replaceChildren();
   warnings.hidden = !catalog.warnings?.length;
@@ -192,7 +194,7 @@ function syncReaderFavorite() {
   $('readerFav').setAttribute('aria-pressed', selected);
 }
 // --- fragmenty pieśni: pasek na dole, skoki, przełącznik „ref” ---
-let sectionEls = [], activeSection = 0, jumpedIndex = -1, refSaved = null, lockUntil = 0, lockTimer, scrollFrame;
+let sectionEls = [], activeSection = 0, jumpedIndex = -1, refSaved = null, refOrigin = null, lockUntil = 0, lockTimer, scrollFrame;
 let pendingRestore = false, restoreTimer = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chordName = (chord, amount = shift) => transpose(chord, amount);
@@ -264,7 +266,8 @@ function updateBar() {
   const count = current.sections.length;
   $('fragLabel').textContent = current.sections[activeSection]?.label ?? '';
   $('fragCount').textContent = count > 1 ? `${activeSection + 1}/${count}` : '';
-  $('fragPrev').disabled = activeSection <= 0; $('fragNext').disabled = activeSection >= count - 1;
+  const navIndex = refSaved !== null && refOrigin !== null ? refOrigin : activeSection;
+  $('fragPrev').disabled = navIndex <= 0; $('fragNext').disabled = navIndex >= count - 1;
   const hasRef = current.sections.some(s => s.k === 'C');
   $('refToggle').disabled = !hasRef; $('refToggle').setAttribute('aria-pressed', String(refSaved !== null));
   if (menuOpen()) markMenu();
@@ -285,18 +288,24 @@ function scrollReader(top) { $('readerScroll').scrollTo({ top, behavior: reduceM
 function jumpTo(index, { keepRef = false } = {}) {
   const el = sectionEls[index]; if (!el) return;
   cancelRestore();
-  if (!keepRef) refSaved = null;
+  if (!keepRef) { refSaved = null; refOrigin = null; }
   activeSection = index; setJumped(index); lockScroll();
   scrollReader(centeredScrollTop(el));
   updateBar();
+}
+function stepSection(delta) {
+  if (!current) return;
+  const base = refSaved !== null && refOrigin !== null ? refOrigin : activeSection;
+  jumpTo(base + delta);
 }
 function toggleRef() {
   if (refSaved === null) {
     const index = current.sections.findIndex(s => s.k === 'C'); if (index < 0) return;
     const saved = $('readerScroll').scrollTop;
+    refOrigin = activeSection;
     jumpTo(index, { keepRef: true }); refSaved = saved; updateBar();
   } else {
-    const saved = refSaved; refSaved = null;
+    const saved = refSaved; refSaved = null; refOrigin = null;
     cancelRestore(); setJumped(-1); pendingRestore = true; lockScroll();
     scrollReader(saved);
     restoreTimer = setTimeout(finishRestore, reduceMotion() ? 60 : 220);
@@ -322,6 +331,7 @@ function fillSong(song) {
   $('readerLabel').textContent = `${song.number}. ${song.title}`;
   $('readerClose').title = `${song.number}. ${song.title} — wróć do biblioteki`;
   $('songTitle').textContent = song.title; document.title = `${song.number}. ${song.title} — ${book?.name ?? ''}`;
+  const author = $('songAuthor'); author.textContent = song.author || ''; author.hidden = !song.author;
   $('original').href = song.url;
   $('bible').replaceChildren(); $('bible').hidden = !song.bible?.text;
   if (song.bible?.text) $('bible').append(document.createTextNode('„' + song.bible.text + '”'), element('cite', '', song.bible.ref || ''));
@@ -332,7 +342,7 @@ function openSong(id, fromHash = false, navigation = false) {
   if (!song) { if (catalog) toast('Nie znaleziono pieśni z tego linku.'); return; }
   if (!navigation) readerView = view.some(s => s.id === id) ? catalog.books.flatMap(b => view.filter(s => s.source === b.id)) : catalog.songs.filter(s => s.source === song.source);
   current = song; shift = 0;
-  cancelRestore(); jumpedIndex = -1; refSaved = null; activeSection = 0; releaseScroll(); closeMenu();
+  cancelRestore(); jumpedIndex = -1; refSaved = null; refOrigin = null; activeSection = 0; releaseScroll(); closeMenu();
   fillSong(song);
   renderBody();
   if (!$('reader').open) { $('reader').showModal(); document.body.style.overflow = 'hidden'; }
@@ -344,7 +354,7 @@ function openSong(id, fromHash = false, navigation = false) {
   }
 }
 function closeReader(updateHistory = true) {
-  closeMenu(); cancelRestore(); releaseScroll(); refSaved = null; jumpedIndex = -1;
+  closeMenu(); cancelRestore(); releaseScroll(); refSaved = null; refOrigin = null; jumpedIndex = -1;
   $('reader').close(); document.body.style.overflow = ''; current = null;
   document.title = 'Śpiewnik — pieśni w jednym miejscu';
   if (updateHistory && location.hash) { if (history.state?.reader) history.back(); else history.replaceState(null, '', location.pathname + location.search); }
@@ -353,8 +363,42 @@ function navigate(delta) { const pos = readerView.findIndex(s => s.id === curren
 function hashRoute() { if (location.hash) { try { openSong(decodeURIComponent(location.hash.slice(1)), true); } catch { toast('Nieprawidłowy link do pieśni.'); } } else if ($('reader').open) closeReader(false); }
 
 $('settingsOpen').addEventListener('click', showSettings); $('sourcesOpen').addEventListener('click', showSettings);
-for (const id of ['settingsClose', 'settingsDone']) $(id).addEventListener('click', () => $('settings').close());
+$('settingsClose').addEventListener('click', () => $('settings').close());
 $('darkMode').addEventListener('change', e => { dark = e.target.checked; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; persist(); });
+
+// --- instalacja jako aplikacja (PWA): manifest + service worker + przycisk na dole ustawień ---
+let installPrompt = null, appInstalled = false;
+function isStandalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function installHelpText() {
+  const ua = navigator.userAgent || '';
+  const iOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS) return 'Na iPhonie/iPadzie: dotknij Udostępnij, a potem „Dodaj do ekranu początkowego”.';
+  if (!window.isSecureContext) return 'Instalacja z przeglądarki jest dostępna na stronie HTTPS (GitHub Pages) lub pod adresem localhost.';
+  return 'Otwórz menu przeglądarki i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.';
+}
+function updateInstallUi() {
+  const installed = appInstalled || isStandalone();
+  $('installLabel').textContent = installed ? 'Aplikacja jest już zainstalowana' : 'Zainstaluj jako aplikację';
+  $('installApp').disabled = installed;
+  if (installed) $('installHelp').hidden = true;
+}
+window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; updateInstallUi(); });
+window.addEventListener('appinstalled', () => { appInstalled = true; installPrompt = null; updateInstallUi(); toast('Zainstalowano aplikację Śpiewnik'); });
+$('installApp').addEventListener('click', async () => {
+  if (isStandalone()) return;
+  const help = $('installHelp');
+  if (!installPrompt) { help.textContent = installHelpText(); help.hidden = false; return; }
+  const promptEvent = installPrompt; installPrompt = null; help.hidden = true;
+  promptEvent.prompt();
+  try {
+    const choice = await promptEvent.userChoice;
+    if (choice?.outcome === 'accepted') toast('Instalowanie aplikacji…');
+    else toast('Instalację można uruchomić ponownie w Ustawieniach.');
+  } catch { /* przeglądarka mogła zamknąć okno instalacji */ }
+  updateInstallUi();
+});
+updateInstallUi();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* PWA tylko na HTTPS/localhost */ }); });
 $('showChords').addEventListener('change', e => { chords = e.target.checked; persist(); if (current) renderBody(); });
 $('q').addEventListener('input', () => { render(); });
 $('clear').addEventListener('click', () => { $('q').value = ''; render(); $('q').focus(); });
@@ -363,8 +407,8 @@ $('allTab').addEventListener('click', () => { onlyFavorites = false; render(); }
 $('favoritesTab').addEventListener('click', () => { onlyFavorites = true; render(); });
 $('readerClose').addEventListener('click', () => closeReader());
 $('reader').addEventListener('cancel', e => { e.preventDefault(); if (menuOpen()) { closeMenu(); $('fragCurrent').focus(); } else closeReader(); });
-$('fragPrev').addEventListener('click', () => jumpTo(activeSection - 1));
-$('fragNext').addEventListener('click', () => jumpTo(activeSection + 1));
+$('fragPrev').addEventListener('click', () => stepSection(-1));
+$('fragNext').addEventListener('click', () => stepSection(1));
 $('fragCurrent').addEventListener('click', () => { if (menuOpen()) closeMenu(); else openMenu(); });
 $('refToggle').addEventListener('click', toggleRef);
 $('reader').addEventListener('click', e => { if (menuOpen() && !e.target.closest('#fragMenu, #fragCurrent')) closeMenu(); });
@@ -526,6 +570,7 @@ function renderEditorPreview(data) {
   if (!data.song) { if (!warnings.length) root.append(element('div', 'preview-warning', 'Podgląd niedostępny.')); return; }
   const song = data.song;
   root.append(element('div', 'preview-song-title', `${song.number}. ${song.title}`));
+  if (song.author) root.append(element('div', 'song-author preview-author', song.author));
   const meta = [song.note, song.capo ? 'capo ' + song.capo : ''].filter(Boolean).join(' | ');
   if (meta) root.append(element('div', 'song-note', meta));
   for (const section of song.sections) {

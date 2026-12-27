@@ -72,6 +72,7 @@
 .editor-preview .song-section{padding:0;margin:0 0 12px;background:none!important;box-shadow:none!important}
 .editor-preview .stanza-heading{margin:14px 0 4px}
 .editor-preview .preview-song-title{font-family:Georgia,serif;font-size:22px;line-height:1.25;margin:0 0 8px;color:var(--ink)}
+.editor-preview .song-author{font-size:12px;margin:-2px 0 10px}
 .editor-preview .preview-warning{font-size:11px;line-height:1.6;padding:8px 10px;border-radius:8px;background:#f6ead6;color:#7a511c;margin:0 0 12px;white-space:pre-wrap}
 .editor-preview .preview-warning.error{background:#f7e3dd;color:#8c3020}
 .editor-preview .song-note{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 10px}

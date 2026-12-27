@@ -34,6 +34,7 @@ id: nowy
 
 ```
 ## 12. Tytuł pieśni
+autor: Jan Kowalski
 capo: 2
 nota: (Ps 23)
 biblia: Ps 23,1
@@ -49,7 +50,7 @@ temat: Krótki opis
 
 - Nagłówek: `## numer. Tytuł`. Numer może być dowolnym tekstem bez spacji i kropki (`12`, `012`, `A3`).
   Bez numeru (`## Tytuł`) pieśni numerowane są automatycznie. Numer musi być unikalny w obrębie pliku.
-- Linie `klucz: wartość` zaraz pod nagłówkiem (wszystkie opcjonalne): `capo`, `nota`, `biblia`, `biblia-tekst`,
+- Linie `klucz: wartość` zaraz pod nagłówkiem (wszystkie opcjonalne): `autor` (też `author`; wyświetlany małymi literami pod tytułem pieśni), `capo`, `nota`, `biblia`, `biblia-tekst`,
   `biblia-url`, `url`, `strona`, `temat`.
 
 ## 3. Fragmenty (jak w OpenSong)

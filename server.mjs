@@ -12,7 +12,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const booksDir = path.resolve(process.env.BOOKS_DIR || path.join(root, 'books'));
 const port = Number(process.env.PORT || 5180);
 const host = process.env.HOST || '0.0.0.0';
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf' };
 // Hasło do edycji plików .md ze strony (można zmienić zmienną środowiskową EDITOR_PASSWORD).
 const editorPassword = process.env.EDITOR_PASSWORD || 'spiewaj';
 const secretDigest = value => createHash('sha256').update(String(value), 'utf8').digest();

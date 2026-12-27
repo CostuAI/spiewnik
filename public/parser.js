@@ -13,7 +13,7 @@ const KINDS = {
 };
 const BOOK_KEYS = { id: 'id', name: 'name', nazwa: 'name', subtitle: 'subtitle', opis: 'subtitle', priority: 'priority', priorytet: 'priority', url: 'url' };
 const SONG_KEYS = {
-  capo: 'capo', nota: 'note', note: 'note', url: 'url', zrodlo: 'url', strona: 'page', page: 'page',
+  autor: 'author', author: 'author', capo: 'capo', nota: 'note', note: 'note', url: 'url', zrodlo: 'url', strona: 'page', page: 'page',
   biblia: 'bibleRef', bible: 'bibleRef', 'biblia-tekst': 'bibleText', 'bible-text': 'bibleText', 'biblia-url': 'bibleUrl', 'bible-url': 'bibleUrl',
   temat: 'theme', theme: 'theme'
 };
@@ -159,6 +159,7 @@ export function parseBook(source, file) {
   };
   const finalize = s => {
     const out = { id: `${book.id}:${s.number}`, source: book.id, number: s.number, title: s.title, url: s.meta.url || book.url, sections: s.sections };
+    if (s.meta.author) out.author = s.meta.author;
     if (s.meta.capo) out.capo = s.meta.capo;
     if (s.meta.note) out.note = s.meta.note;
     if (s.meta.page) out.page = s.meta.page;
