@@ -297,7 +297,7 @@ Przez ciemne i burzliwe dnie, tam gdzie Ojcowski dom  || D G D h A D
 
 [V4]
 O Boże dzięki, dzięki Ci, za cudną łaskę Twą  || D G D h e A
-Do nóg Twych padam w kornej czci, niebiosa chwałą brzmią! D G D h A D
+Do nóg Twych padam w kornej czci, niebiosa chwałą brzmią! || D G D h A D
 
 ## 16. Chwalę cię Panie
 strona: 16
