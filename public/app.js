@@ -4,7 +4,7 @@ import { extractSongBlock, replaceSongBlock } from './editor.js';
 
 const config = window.SPIEWNIK_CONFIG || { mode: 'local' };
 const staticMode = config.mode === 'static';
-const repo = { owner: config.repo?.owner || 'CostuAI', name: config.repo?.name || 'spiewnik-test', branch: config.repo?.branch || 'main' };
+const repo = { owner: config.repo?.owner || 'CostuAI', name: config.repo?.name || 'spiewnik', branch: config.repo?.branch || 'main' };
 const repoSlug = `${repo.owner}/${repo.name}`;
 const catalogUrl = config.catalogUrl || './catalog.json';
 const editorSessionKey = staticMode ? 'editor-token' : 'editor-password';

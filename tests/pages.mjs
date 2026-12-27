@@ -1,4 +1,4 @@
-// Test statycznej wersji GitHub Pages pod podścieżką /spiewnik-test/:
+// Test statycznej wersji GitHub Pages pod podścieżką /spiewnik/:
 // ścieżki względne, katalog wygenerowany z books/*.md, edytor przez GitHub Contents API (mock),
 // podgląd w przeglądarce, walidacja, pamięć tokenu tylko w sessionStorage i optymistyczna aktualizacja czytnika.
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const tmp = await mkdtemp(path.join(os.tmpdir(), 'spiewnik-pages-'));
-const siteDir = path.join(tmp, 'spiewnik-test');
+const siteDir = path.join(tmp, 'spiewnik');
 execFileSync(process.execPath, [path.join(root, 'scripts/build_pages.mjs'), siteDir], { cwd: root, stdio: 'pipe' });
 
 const catalog = JSON.parse(await readFile(path.join(siteDir, 'catalog.json'), 'utf8'));
@@ -34,8 +34,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) { apiRequests++; res.writeHead(404); res.end(); return; }
-    if (!url.pathname.startsWith('/spiewnik-test/')) { res.writeHead(404); res.end(); return; }
-    const rel = decodeURIComponent(url.pathname.slice('/spiewnik-test/'.length)) || 'index.html';
+    if (!url.pathname.startsWith('/spiewnik/')) { res.writeHead(404); res.end(); return; }
+    const rel = decodeURIComponent(url.pathname.slice('/spiewnik/'.length)) || 'index.html';
     const file = path.resolve(siteDir, rel);
     if (!file.startsWith(path.resolve(siteDir) + path.sep)) { res.writeHead(403); res.end(); return; }
     const body = await readFile(file);
@@ -61,7 +61,7 @@ function installGithubMock(context) {
     };
     if (request.method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: cors }); return; }
     const url = new URL(request.url());
-    const expectedPath = '/repos/CostuAI/spiewnik-test/contents/books/spiewnik-plocki.md';
+    const expectedPath = '/repos/CostuAI/spiewnik/contents/books/spiewnik-plocki.md';
     const json = (status, data) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(data) });
     if (url.pathname !== expectedPath) return json(404, { message: 'Not Found' });
     if (request.headers().authorization !== 'Bearer test-token') return json(401, { message: 'Bad credentials' });
@@ -89,7 +89,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' && !/401 \(Unauthorized\)/.test(message.text())) errors.push(message.text()); });
-  await page.goto(base + '/spiewnik-test/');
+  await page.goto(base + '/spiewnik/');
   await page.waitForSelector('.song-card');
   assert.equal(await page.evaluate(() => window.SPIEWNIK_CONFIG?.mode), 'static');
   assert.equal(await page.evaluate(() => document.styleSheets.length), 3, 'style z podścieżki załadowane');
@@ -110,13 +110,13 @@ try {
     let precached = false;
     if (registration) {
       const keys = await caches.keys();
-      for (const key of keys) { const cache = await caches.open(key); if (await cache.match(location.origin + '/spiewnik-test/index.html')) precached = true; }
+      for (const key of keys) { const cache = await caches.open(key); if (await cache.match(location.origin + '/spiewnik/index.html')) precached = true; }
     }
     return { href: link.href, manifest, icons, scope: registration?.scope, active: Boolean(registration?.active), precached };
   });
-  assert.equal(pwa.href, base + '/spiewnik-test/manifest.webmanifest');
+  assert.equal(pwa.href, base + '/spiewnik/manifest.webmanifest');
   assert.equal(pwa.manifest.display, 'standalone');
-  assert.equal(pwa.scope, base + '/spiewnik-test/');
+  assert.equal(pwa.scope, base + '/spiewnik/');
   assert.equal(pwa.active, true, 'service worker aktywny w podścieżce');
   assert.equal(pwa.precached, true, 'powłoka aplikacji w pamięci podręcznej');
   assert.deepEqual(pwa.icons.map(i => [i.sizes, i.status, i.type]), [['192x192', 200, 'image/png'], ['512x512', 200, 'image/png'], ['512x512', 200, 'image/png']]);
@@ -136,7 +136,7 @@ try {
   await page.locator('#editSong').click();
   await page.waitForSelector('#passwordDialog[open]');
   assert.equal(await page.locator('#passwordTitle').innerText(), 'Podaj token GitHub');
-  assert.match(await page.locator('#passwordIntro').innerText(), /CostuAI\/spiewnik-test/);
+  assert.match(await page.locator('#passwordIntro').innerText(), /CostuAI\/spiewnik/);
   assert.equal(await page.locator('#passwordLabel').innerText(), 'Token GitHub (fine-grained)');
   assert.equal(await page.locator('#tokenHelp').isVisible(), true);
   assert.match(await page.locator('#tokenHelp a').getAttribute('href'), /personal-access-tokens/);
@@ -152,7 +152,7 @@ try {
   await page.waitForSelector('#editorDialog[open]');
   assert.equal(await page.evaluate(() => sessionStorage.getItem('spiewnik.editor-token')), 'test-token', 'token w sessionStorage');
   assert.equal(await page.evaluate(() => localStorage.getItem('spiewnik.editor-token')), null, 'tokenu nie zapisujemy na stałe');
-  assert.match(await page.locator('#editorMeta').innerText(), /books\/spiewnik-plocki\.md .*tworzy commit w repozytorium CostuAI\/spiewnik-test/);
+  assert.match(await page.locator('#editorMeta').innerText(), /books\/spiewnik-plocki\.md .*tworzy commit w repozytorium CostuAI\/spiewnik/);
   const raw = await page.locator('#editorText').inputValue();
   assert.match(raw, /^## 1\. Albowiem tak Bóg umiłował świat/);
   assert.match(raw, /\[V1\]/); assert.match(raw, /\[V2\]/);
@@ -189,7 +189,7 @@ try {
   await page.locator('#editorCancel').click();
   assert.equal(await page.locator('#editorDialog[open]').count(), 0);
 
-  await page.goto(base + '/spiewnik-test/#moj%3A1');
+  await page.goto(base + '/spiewnik/#moj%3A1');
   await page.waitForSelector('#reader[open]');
   await page.waitForSelector('.song-section');
   await page.locator('#editSong').click();
@@ -217,7 +217,7 @@ try {
   await installGithubMock(freshContext);
   const fresh = await freshContext.newPage();
   const freshErrors = []; fresh.on('pageerror', error => freshErrors.push(error.message));
-  await fresh.goto(base + '/spiewnik-test/#moj%3A1');
+  await fresh.goto(base + '/spiewnik/#moj%3A1');
   await fresh.waitForSelector('#reader[open]');
   await fresh.waitForSelector('.song-section');
   assert.equal(await fresh.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

@@ -17,7 +17,7 @@ const library = buildLibrary(entries);
 if (!library.books.length || !library.songs.length) throw new Error('Brak poprawnych śpiewników do zbudowania.');
 for (const warning of library.warnings) console.warn('[śpiewnik]', warning);
 
-const repository = process.env.GITHUB_REPOSITORY || 'CostuAI/spiewnik-test';
+const repository = process.env.GITHUB_REPOSITORY || 'CostuAI/spiewnik';
 const [owner, name] = repository.split('/');
 if (!owner || !name) throw new Error(`Nieprawidłowa nazwa repozytorium: ${repository}`);
 const branch = process.env.GITHUB_PAGES_BRANCH || process.env.GITHUB_REF_NAME || 'main';
