@@ -1,12 +1,12 @@
 ---
 id: moj
-name: Śpiewnik Płocki
+name: Śpiewnik Płock
 subtitle: Płock · czerwiec 2026
 priority: 1
 url: https://drive.google.com/file/d/10348sTp1xcLkd5ggH5arh4DqgWF1EcL_/view
 ---
 
-# Śpiewnik Płocki
+# Śpiewnik Płock
 
 <!-- Format: docs/FORMAT.md. Nowa pieśń = nagłówek "## numer. Tytuł", potem fragmenty [V1], [C], [B]... -->
 
@@ -61,8 +61,8 @@ gdy wielbimy wspaniałe Imię Twe!  || D h E A (E)
 
 ## 4. Będziemy tańczyć
 capo: 1
-nota: Pomoc duchowa
 strona: 11
+autor: Pomoc duchowa
 
 [V1]
 Będziemy tańczyć, będziemy śpiewać  || d B C d
@@ -111,9 +111,7 @@ W mym sercu zawsze chcę, błogosławić Cię /x3  || G D C
 
 ## 6. Bogiem moim jest
 strona: 12
-
-[C]
-J. Bigda
+autor: J. Bigda
 
 [V1]
 Bogiem moim jest, światłem moim jest  || C G/H
@@ -416,8 +414,8 @@ Niech Twój Święty Duch dziś ogarnie mnie  || fis H E
 
 ## 24. Do zwycięstwa
 capo: 2
-nota: J. Bigda
 strona: 18
+autor: J. Bigda
 
 [V1]
 Do zwycięstwa prowadzi mnie mój Pan  || a E7 a G
@@ -434,11 +432,9 @@ i podążał za Tobą, za Tobą!  || E7 D a
 
 ## 25. Dziękczynienie
 strona: 19
+autor: J. Bigda
 
 [V1]
-J. Bigda/
-
-[V2]
 / Dziękczynienie z serc naszych płynie Tobie  || C F e a G
 Dziękczynienie Tobie Ojcze! /x2  || C F e F G
 Gdyby nie Twoja łaska - nie poznałbym Jezusa  || C F e a G
@@ -683,9 +679,7 @@ z mych grzechów Tyś uwolnił mnie /x2  || A4 D G
 
 ## 38. Jesteś dobry
 strona: 24
-
-[C]
-MATE.O
+autor: mate.o
 
 [C]
 Bo jesteś dobry, dla mnie zawsze Twoja łaska  || D e7 G9 D e7
@@ -763,8 +757,8 @@ Wielbijmy Jezusa, On jest Królem całej ziemi tej GDGAD  || A E A H E
 
 ## 42. Jezus jest Panem
 capo: 2
-nota: J. Bigda
 strona: 26
+autor: J. Bigda
 
 [V1]
 Jezus jest Panem o tak, o tak                            dgd
@@ -827,23 +821,21 @@ Budować będziesz tylko raz  || C G C (G C)
 
 ## 45. Jezus dla Jezusa
 strona: 27
+autor: mate.o
 
 [V1]
-mate.o
-
-[V2]
 Jezus dla Jezusa  || D G D
 wszystko to co mam kim jestem i kim chciałbym być  || A G A
 Jezus dla Jezusa  || D G D
 wszystko to co mam kim jestem i chcę być  || A D
 
-[V3]
+[V2]
 wszystkie me ambicje plany też  || D G D
 powierzam Ci oddaję w ręce Twe  || A G A
 wszystkie me nadzieje plany też  || D G D
 powierzam Ci oddaję w ręce Twe  || A D
 
-[V4]
+[V3]
 / tylko z woli Twej jestem wolny /x4  || G D G D A
 
 ## 46. Każdy wschód słońca
@@ -1377,7 +1369,7 @@ z najtajniejszych grzechów oczyść je.  || A4
 ## 73. Oddaję Ci życie swe
 strona: 39
 
-[C]
+[V1]
 1 Oddaję Ci życie swe, Ty Panie wiesz, jakie jest  || D e A7 h7
 Za wszystko przepraszam Cię, co było grzechem i złem
 Oczyść Panie duszę mą, zapomnij mi moje winy
@@ -1419,11 +1411,9 @@ By głosić prawdę Twą nadzieję mieć być tam gdzie Ty  || D G h A G
 
 ## 75. Moje życie ma sens
 strona: 40
+autor: J. Bigda
 
 [V1]
-J. Bigda
-
-[V2]
 Moje życie ma sens /x2 Bo ma wiarę i nadzieję  || D A h G
 Moje życie ma sens /x2 Zmartwychwstanę, ocaleję  || D A h G
 Jeśli zaufam Mu /x2 Żyć na wieki będę z Panem  || D A h G
@@ -1471,23 +1461,21 @@ chcę widzieć Ciebie.../x2  || D9 h7 /D9
 
 ## 78. Ojca dom
 strona: 41
+autor: J. Bigda
 
 [V1]
-J. Bigda
-
-[V2]
 Jak jest cudowny Ojca dom, Dzisiaj jeszcze tego nie wiem,  || D A fis G
 Ale w Słowa Jego wierzę,  || h A
 Chcę kiedyś z Tobą mieszkać tam i oglądać nowe niebo,  || D A fis G
 Nową ziemię, wszystko nowe tam.  || h A
 
-[V3]
+[V2]
 Cóż na ziemi robić mam, Będę modlić się do Ciebie,  || D A fis G
 Będę myśleć wciąż o Tobie Jezu,  || h A
 Chcę tak jak drzewo owoc dać. Owoc miły Tobie Panie,  || D A fis G
 By uwielbić Twoje Imię  || h A
 
-[V4]
+[V3]
 Tak, / tylko dotrzeć tam, tylko wytrwać w Nim,  || D A e
 Z wiarą w końcu dni znalezionym być. /x2  || h G A D
 
@@ -1519,9 +1507,7 @@ Nad wody spokojne prowadzi mnie /x2  || e fis h fis h
 
 ## 81. Po prostu z Jezusem żyć
 strona: 42
-
-[C]
-T. Żółtko
+autor: T. Żółtko
 
 [V1]
 Wśród tylu trosk mieć marzeń czas  || C F G C
@@ -1595,8 +1581,9 @@ a Jego wierność trwa na wieki!
 
 ## 86. Pokrop mnie hizopem
 capo: 3
-nota: (Psalm 51) | J. Bigda
+nota: (Psalm 51)
 strona: 44
+autor: J. Bigda
 
 [V1]
 Zmiłuj się nade mną, Boże, według łaski swojej  || e C G D
@@ -1672,9 +1659,7 @@ dla Ciebie me serce chce bić  || G D/Fis e7 D C a D D4
 
 ## 90. Prawda jedyna
 strona: 45
-
-[C]
-J. Bigda
+autor: J. Bigda
 
 [V1]
 Prawda jedyna, słowa Jezusa z Nazaretu,  || D9 A9 fis7 cis7
@@ -1764,8 +1749,8 @@ Chwała Ci, Jezu! Chwała Ci, Jezu!  || a D G e
 
 ## 96. Psalm 42
 capo: 2
-nota: Euangelion
 strona: 47
+autor: Euangelion
 
 [V1]
 Jak jeleń pragnie wód płynących,  || D A
@@ -1789,9 +1774,7 @@ Chcę Tobie ufać, bo niezmierzona jest łaska Twoja.  || D A e h A
 
 ## 97. Rozmyślam nad miłością
 strona: 48
-
-[C]
-J. Bigda
+autor: J. Bigda
 
 [V1]
 Rozmyślam nad miłością, co świat znaczyła mocą  || e D G a
@@ -1932,9 +1915,7 @@ Król królów, Pan panów AMEN  || e A D (h)
 
 ## 104. Stójmy razem, bo w Jedności siła
 strona: 51
-
-[C]
-Grupa Mojego Brata
+autor: Grupa Mojego Brata
 
 [C]
 Stójmy razem, bo w Jedności siła,  || C G/H a G
@@ -2089,26 +2070,22 @@ Będę ufać, tylko Ciebie czcić.... /x2  || G D
 
 ## 113. Przyjaciel
 strona: 54
+autor: mate.o
 
 [V1]
-mate.o
-
-[V2]
 Przyjaciela mam, co pociesza mnie,  || C G4 a7 F9+
 Gdy o jego ramię oprę się.  || C G4 a7 F9+
 W nim nadzieję mam, uleciał strach,  || C G4 a7 F9+
 On najbliżej jest, zawsze troszczy się.  || C G4 a7 F9+
 
-[V3]
+[V2]
 Królów król z nami Bóg /x2 Jezus /x4  || C G4 a7 F9+
 
 ## 114. Twe światło
 strona: 54
+autor: mate.o
 
 [V1]
-mate.o
-
-[V2]
 Twe światło jest na drodze mej, nic nie zgasi go  || G e C D
 wiem, nie zgubię się, bo we mnie jasno jest  || G e C D
 Świecisz Ty, w każdej ciemności                    eaeh
@@ -2254,17 +2231,15 @@ Niechaj będzie wywyższony mój Zbawiciel! //x2  || G D E A7 (D)
 
 ## 123. Bo co dzień
 strona: 58
+autor: Kasprowicz
 
 [V1]
-Kasprowicz
-
-[V2]
 Panie mój, tyle dni jesteś ze mną już;  || C e F C
 Tyle dni słuchałem Twych życiodajnych słów.  || e a F C
 Dziś już wiem, przy mnie Ty ciągle pragniesz być;  || C e F C
 Mogę już bezpiecznie w ramionach Twych się skryć.  || e a F G
 
-[V3]
+[V2]
 / Bo co dzień, co dzień  || C a
 Łaskę dajesz mi,  || e G
 Panie, Ty, co dzień  || C a
@@ -2318,11 +2293,9 @@ Tu na ziemi i na niebiosach!  || a D G (C D)
 
 ## 127. Zanim powiem słowo
 strona: 59
+autor: TGD
 
 [V1]
-TGD
-
-[V2]
 Nie ma za trudnych spraw, nie ma zbyt błahych też  || D9 D4 e e9
 Dla Ciebie, Panie, Ty przecież wszystko wiesz  || G a D9 D4
 Każdą potrzebę znasz, słyszysz mój śmiech i płacz  || D9 D4 e e9
@@ -2387,11 +2360,9 @@ A prowadź mnie drogą wieczności. /x2  || G
 
 ## 131. Pohańbiony mój Kapłanie ...
 strona: 61
+nota: ŚP 355
 
-[C]
-ŚP 355
-
-[C]
+[V1]
 Pohańbiony mój Kapłanie, coś na krzyżu zawisł, zbladł,  || d a7 d a7 d (a7 d)
 Twe mię dźwiga zmiłowanie, chociem tak głęboko padł.  || d a7 d a7 d (a7 d)
 Zajaśniały szczęściem lica, odkąd Tyś mój Bóg i Pan,  || C F a7 d a7 A7
@@ -2487,9 +2458,7 @@ człowiek powstał z Twoich rąk, aby kochać Ciebie  || e7 D C x2
 
 ## 135. Jam uczniem Zbawiciela …
 strona: 63
-
-[C]
-ŚP 748
+nota: ŚP 748
 
 [V1]
 Jam uczniem Zbawiciela, On życie za mnie dał,  || e G D
@@ -2543,9 +2512,7 @@ Otuchę On i pomoc dla wszystkich ma.  || A7 D C D7
 
 ## 136. Gdy u boku Zbawca mój…
 strona: 64
-
-[C]
-ŚP 381
+nota: ŚP 381
 
 [V1]
 Gdy u boku Zbawca mój nie potknę się,  || d g
@@ -2596,9 +2563,7 @@ W Twych ramionach dziś  || A H E
 
 ## 138. Daj nam Panie wytrwać w czasie burz
 strona: 65
-
-[C]
-ŚP 509
+nota: ŚP 509
 
 [V1]
 Daj nam Panie wytrwać w czasie burz,              ada
@@ -2723,8 +2688,8 @@ Zmierzam do nagrody wiecznej, którą sam przygotowałeś mi.  || e C G H7 e
 
 ## 143. Godzien
 capo: 2
-nota: NieMaGoTu
 strona: 67
+autor: NieMaGoTu
 
 [C]
 Godzien jest nasz Pan wziąć życia księgę  || a G C F
@@ -2753,7 +2718,7 @@ On jeden Bóg! On nasz brat!  || d F G
 ## 144. Chrystus to skarb
 strona: 68
 
-[C]
+[V1]
 Chociaż przychodzą dni kiedy uciska nas świat  || e G D C
 Kiedy zniszczyć nas chcę, kiedy cierpimy do łez,  || e G D C
 Kiedy bezradność w nas aż gdzieś do dna, przygnieść nas chce  || e G D C
@@ -2912,9 +2877,7 @@ A w serce wlewasz Twój cudowny pokój.
 
 ## 150. Panie usłysz me wołanie
 strona: 71
-
-[C]
-R. Kasprowicz
+autor: R. Kasprowicz
 
 [V1]
 Panie, usłysz me wołanie, szukam Ciebie Panie,  || A fis D
@@ -2942,8 +2905,8 @@ Kiedy przed obliczem Twoim stoję dziś! /x2  || A
 
 ## 151. Codziennie rano
 capo: 2
-nota: R. Kasprowicz
 strona: 72
+autor: R. Kasprowicz
 
 [V1]
 Codziennie rano czekasz na mnie  || h D e h
@@ -2988,8 +2951,8 @@ Dusza ma w Tobie będzie trwać.  || C G a (C) F d G
 
 ## 153. Przez dobrą moc Twą, Panie, otoczony
 capo: 2
-nota: Dietrich Bonhoeffer
 strona: 73
+autor: Dietrich Bonhoeffer
 
 [V1]
 Przez dobrą moc Twą, Panie, otoczony,  || D A D
@@ -3075,8 +3038,8 @@ Razem...
 
 ## 155. Cały świat niech pozna Cię
 capo: 3
-nota: mate.o
 strona: 75
+autor: mate.o
 
 [C]
 Cały świat niech pozna Cię,  || D A G
@@ -3108,11 +3071,9 @@ ADONAI – EL ELJON – EL SZADAJ  || G h D A
 
 ## 156. Niech ci błogosławi Pan
 strona: 75
+autor: Beata Bednarz
 
 [V1]
-Beata Bednarz
-
-[V2]
 Niech ci błogosławi Pan niechaj cię strzeże  || C F C9 F C/E G4 G
 niech rozjaśni oblicze swe nad tobą  || d E4 a a/G
 i niech miłościw ci będzie  || F C G4 G
@@ -3246,9 +3207,7 @@ W wieczności z Tobą piękna zabrzmi pieśń.  || G D A4 A D
 
 ## 160. Z całej duszy
 strona: 78
-
-[C]
-New Life M
+autor: New Life M
 
 [V1]
 Gdy zbieramy się, by uwielbiać Cię,  || a G
@@ -3314,8 +3273,8 @@ Wiarę swą mamy w Nim  || e7 C2
 
 ## 162. Panie trzymaj mnie tak mocno
 capo: 3
-nota: R. Kasprowicz
 strona: 80
+autor: R. Kasprowicz
 
 [V1]
 Panie trzymaj mnie tak mocno w swoich ramionach CF  || G C
@@ -3507,8 +3466,8 @@ Jeśli nasz Bóg jest z nami, któż jest przeciwko nam!
 
 ## 169. Wszystko poddane jest
 capo: 3
-nota: mate.o
 strona: 84
+autor: mate.o
 
 [V1]
 Któż jest jak On, kto oddałby w niebie tron  || G h A G A fis G
@@ -3539,11 +3498,9 @@ Wszechmogący, pośród nas  || G h A (G h A)
 
 ## 170. Gdybym nie miał Ciebie
 strona: 84
+autor: mate.o
 
 [V1]
-mate.o
-
-[V2]
 Jesteśmy w Tobie, bezpieczni w Tobie  || E fis7 E fis7
 schronieni każdego dnia  || E fis7 A9
 ukryci w Tobie, obmyci z winy                           E fis 7E fis7
@@ -3553,18 +3510,18 @@ dobre rzeczy dajesz mi  || E fis7 A9
 jesteś dobry, nieskończony                              E fis 7E fis7
 Panie w miłości swej                                    E fis 7A9
 
-[V3]
+[V2]
 / Gdybym nie miał Ciebie  || H4 cis7 A9
 to nie miałbym niczego /x2  || H4 cis7 A9
 
-[V4]
+[V3]
 / Ty jesteś siłą mą nie ugnę się                        E5 D6/9 E4 D (A)
 kto ufa Tobie nie zachwieje się /x2                     E5 D6/9 E4 D (A)
 
 ## 171. Przybądź Święty, Niepojęty
 capo: 2
-nota: NieMaGoTu
 strona: 85
+autor: NieMaGoTu
 
 [V1]
 Języku ognia przyjdź i płoń w naszych sercach  || A C D A
@@ -3595,9 +3552,7 @@ Witaj Święty, Niepojęty.....
 
 ## 172. Jako pasterz dobry, Panie
 strona: 85
-
-[C]
-ŚP 601
+nota: ŚP 601
 
 [V1]
 Jako pasterz dobry, Panie, Zawitałeś pośród nas.  || D G A D
@@ -3649,9 +3604,7 @@ Wyznaję to - Wierzę w imię Jezus  || h G A D
 
 ## 174. Chcę widzieć Cię
 strona: 87
-
-[C]
-Fishetletic
+autor: Fishetletic
 
 [V1]
 Jeśli chcę tego, czego nie chcesz Ty  || h A D G
@@ -3681,9 +3634,7 @@ I tylko Tobie się kłaniam Tobie się kłaniam / x2  || h G A
 
 ## 175. Ucisz się
 strona: 88
-
-[C]
-Fishetletic
+autor: Fishetletic
 
 [V1]
 Jak wzburzone morze, Myśli w mojej głowie  || G G/Fis
@@ -3756,11 +3707,9 @@ W imieniu twym znajduje sens. Jezus, Jezus. / x2  || e7 C9 G D/ (C)
 
 ## 177. Zaufaj serce me
 strona: 90
+autor: Fishetletic
 
 [V1]
-Fishetletic
-
-[V2]
 Zaufaj serce me, Pan Twój Bogiem jest.  || C F a
 To w jego rękach jest życie twe.  || G F
 Odpocznij dziś i wiedz, że w słabości twej.  || C F a
@@ -3773,7 +3722,7 @@ Ty zdobyłeś mnie, gdy oddałeś życie swe.  || F G a G d
 \... Oddałeś życie Swe. /x2 za drugim razem  || C a G
 || (d C a G)
 
-[V3]
+[V2]
 / Wszystko we mnie wielbi Ciebie.  || G a C F
 Moja dusza chwali Cię.  || G a C F
 Wszystko we mnie woła chwała.  || G a C F
@@ -3781,11 +3730,9 @@ Błogosławię imię Twe. / x2  || G a C F
 
 ## 178. Jego miłość
 strona: 90
+autor: TGD
 
 [V1]
-TGD
-
-[V2]
 Jego miłość zakrywa grzech, Ona nie pamięta złego,  || e h C G D/Fis
 Jego krew największy dar dla każdego.  || e h C G D/Fis
 Jego imię potężna moc, Jezus drogą, prawdą, życiem.  || e h C G D/Fis
@@ -3797,13 +3744,13 @@ Pozostawił chwałę nieba,  || C G D/Fis
 Jezus wycierpiał każdy trud, żebyś żył  || e h
 i już się nie bał.  || C G D/Fis
 
-[V3]
+[V2]
 || e h C
 Jezus królem królów jest.  || C G D/Fis
 || e h C
 Nasza wolność tylko w Nim.  || C G D/Fis
 
-[V4]
+[V3]
 / Tylko Tobie należy się chwała. Tylko Tobie należy się cześć.  || e h
 Tylko Tobie będziemy się kłaniać, Jezu! /x2  || C G D/Fis
 
@@ -3842,9 +3789,7 @@ Przez Ciebie będę żyć!
 
 ## 180. Za Jezusem pójdę w życia drogę
 strona: 92
-
-[C]
-ŚP 471
+nota: ŚP 471
 
 [V1]
 Za Jezusem pójdę w życia drogę,  || e a D
@@ -3881,8 +3826,8 @@ capo: 2
 nota: ŚP 568
 strona: 93
 
-[C]
-1 Gdy się zakończą cierpienia i łzy,  || a E
+[V1]
+Gdy się zakończą cierpienia i łzy,  || a E
 gdy Pan niebieskie otworzy mi drzwi,  || E a
 wtedy Zbawiciel i On tylko Sam
 będzie przedmiotem radości mej tam.
@@ -4189,9 +4134,7 @@ naczynie użyteczne stwórz, co Cię w pokorze zawsze czci
 
 ## 191. Jam nie swój…
 strona: 99
-
-[C]
-ŚP 263
+nota: ŚP 263
 
 [V1]
 Jam nie swój, nie, jam zwolniony! Śmierć Jezusa śmiercią mą.  || e D A e
@@ -4215,9 +4158,7 @@ By obchodzić z niebianami Wieczny dzień weselnych świąt.  || (G D)
 
 ## 192. Jezus żyje z Nim i ja ...
 strona: 100
-
-[C]
-ŚP 61
+nota: ŚP 61
 
 [V1]
 Jezus żyje, z Nim i ja! Śmierci, gdzież twej grozy cienie? e H7 e
@@ -4245,17 +4186,15 @@ Niech nie mieszka żądza zła W sercu mym, lecz święte chcenie. e H7 e
 
 ## 193. Miłość cierpliwa jest
 strona: 100
+nota: 73 bpm
 
 [V1]
-73 bpm
-
-[V2]
 Miłość cierpliwa jest, miłość dobrotliwa jest  || a e F C
 Wszystko zakryć chce, w wszystko uwierzy też  || d G C G
 Źle nie myśli nie, nie, nie, też nie postępuje źle  || a e F C
 / Nie unosi się, prawdą jest /x2  || d G C a
 
-[V3]
+[V2]
 Miłość nie chełpi się, z każdej prawdy cieszy się  || a e F C
 Nie nadyma się, nie zazdrości o nie  || d G C G
 Wszystko znosi tak, tak, tak, nie ustaje, ciągle trwa  || a e F C
@@ -4420,8 +4359,8 @@ Wieczne Panie, dzięki Ci!  || G C
 ## 199. Baranku nasz
 strona: 105
 
-[C]
-1 .Baranku nasz !  || a
+[V1]
+Baranku nasz !  || a
 Twe rzesze wielbią ciebie wraz, czy w dzień czy w noc  || C d E a
 W miłości twej, a Tyś grzech zwyciężył; w śmierci swej,  || a C
 szatana moc. Alleluja…  || d E a d a
@@ -4609,9 +4548,7 @@ gdy schronienie znajdę w cieniu skrzydeł Twych.
 
 ## 207. Jezusowi chce śpiewać ku chwale
 strona: 109
-
-[C]
-ŚP 13
+nota: ŚP 13
 
 [V1]
 Jezusowi chcę śpiewać ku chwale,  || E fis gis
@@ -4679,9 +4616,7 @@ nie zawiodę się choć świat ten przeminie.  || E a (E)
 
 ## 209. Barankowi cześć
 strona: 110
-
-[C]
-ŚP 6
+nota: ŚP 6
 
 [V1]
 / Barankowi cześć, Barankowi cześć.  || D D7 G D
@@ -4697,9 +4632,7 @@ Bo zwyciężył już diabła moc./x2  || D h C A
 
 ## 210. Królu niebios
 strona: 111
-
-[C]
-ŚP 307
+nota: ŚP 307
 
 [V1]
 Mój jest Zbawiciel, ustały już żale!  || d g
@@ -4743,9 +4676,7 @@ Rozpalaj nią serca, z Jezusem je wiąż.  || A
 
 ## 211. Naucz modlić się, Boże, do Ciebie
 strona: 112
-
-[C]
-ŚP 760
+nota: ŚP 760
 
 [V1]
 Naucz modlić się, Boże, do Ciebie.  || (Fis7) h Fis7 h Fis7
@@ -4942,8 +4873,8 @@ Sprawię, że znów powrócicie na ziemie swe.                        dea
 
 ## 217. Kto wierzy we Mnie
 capo: 2
-nota: Fishetletic
 strona: 116
+autor: Fishetletic
 
 [V1]
 Kto wierzy we Mnie mówi Pan, Ten czynić będzie to co Ja  || / cis E A /x2
@@ -4990,9 +4921,7 @@ Bo to mój Jezus....
 
 ## 219. O, błogosławiony
 strona: 117
-
-[C]
-ŚP 40
+nota: ŚP 40
 
 [V1]
 O, błogosławiony, Łaską nam wsławiony  || C F C F G
@@ -5045,9 +4974,7 @@ Za to wiecznie chcemy sławić Jego łaskę w dzień i w noc.  || C G C F
 
 ## 221. Pan przyjdzie wnet, alleluja
 strona: 118
-
-[C]
-ŚP 549
+nota: ŚP 549
 
 [V1]
 Pan przyjdzie wnet, alleluja, Co się Barankiem stał;  || D A D G D A D
@@ -5107,9 +5034,7 @@ Chwal Go na wieki swym pieniem!  || fis h A D
 
 ## 223. Gdy na ten świat spoglądam
 strona: 120
-
-[C]
-ŚP 15
+nota: ŚP 15
 
 [V1]
 Gdy na ten świat spoglądam, wielki Boże.  || G C
@@ -5157,9 +5082,7 @@ Jak wielkimś Ty, jak wielkimś Ty! /x2  || D G
 
 ## 224. Święty, święty, święty
 strona: 121
-
-[C]
-ŚP 24
+nota: ŚP 24
 
 [V1]
 Święty, święty, święty, Boże niezmierzony,  || C G C F C
@@ -5187,9 +5110,7 @@ Boże Wszechmocny, Tobie chwała, cześć!  || a C F C d G C
 
 ## 225. Cicha noc
 strona: 121
-
-[C]
-ŚP 36
+nota: ŚP 36
 
 [V1]
 Cicha noc! W górze skrzy Mnóstwo gwiazd, wszystko śpi;  || G a D G G7
@@ -5214,9 +5135,7 @@ Więc zabłysnął zbawienia już dzień  || C G
 
 ## 226. Niebo wykrzykuj [Chwalże ma duszo]
 strona: 122
-
-[C]
-ŚP 39
+nota: ŚP 39
 
 [V1]
 Niebo wykrzykuj! Wy, chóry aniołów śpiewajcie!  || D h fis G A D
@@ -5262,9 +5181,7 @@ Ciebie i wiecznie rozsławić.  || fis h A D
 
 ## 227. Czyż tron Twój, Panie uwielbiony
 strona: 123
-
-[C]
-ŚP 93
+nota: ŚP 93
 
 [V1]
 Czyż tron Twój, Panie uwielbiony,  || a G C d a E7
@@ -5348,9 +5265,7 @@ Byś się mógł z Panem połączyć raz.  || e A D (A D)
 
 ## 229. Albowiem tak Bóg świat umiłował
 strona: 124
-
-[C]
-ŚP 697
+nota: ŚP 697
 
 [V1]
 \[Albowiem tak Bóg świat umiłował:]  || D G D
@@ -5367,9 +5282,7 @@ Nie zginął, nie zginął, Ale żywot wieczny miał.
 
 ## 230. Tam na wzgórzu stał stary, szorstki krzyż
 strona: 125
-
-[C]
-ŚP 119
+nota: ŚP 119
 
 [V1]
 Tam na wzgórzu stał stary, szorstki krzyż,  || G G7 C A7
@@ -5397,9 +5310,7 @@ Jezus za mnie i ludzki ród.  || D D7 G
 
 ## 231. Wszystko Tobie dziś oddaję
 strona: 125
-
-[C]
-ŚP 220
+nota: ŚP 220
 
 [V1]
 Wszystko Tobie dziś oddaję, Wszystko Twoim musi być;  || D A h G A D
@@ -5452,9 +5363,7 @@ By się Twe życie w mym mogło lśnić,  || G D e C D
 
 ## 233. Kiedy ranne wstają zorze
 strona: 126
-
-[C]
-ŚP 660
+nota: ŚP 660
 
 [V1]
 Kiedy ranne wstają zorze, CG  || D G A
@@ -5511,9 +5420,7 @@ Codziennie masz siłę w tej krwi.  || D G
 
 ## 235. Gdy pokój niebieski
 strona: 128
-
-[C]
-ŚP 297
+nota: ŚP 297
 
 [V1]
 Gdy pokój niebieski Bóg w duszę mi tchnie,  || C G C
@@ -5545,9 +5452,7 @@ W Nim pokoju wiecznego mam dział.  || C F G C
 
 ## 236. Jak błogo wiedzieć
 strona: 129
-
-[C]
-ŚP 299
+nota: ŚP 299
 
 [V1]
 Jak błogo wiedzieć: Jezus jest mój,  || C F C
@@ -5600,9 +5505,7 @@ Potem odszedł w niebiańskie strony, Przygotować tam dla nas dom.
 
 ## 238. Tyś ucieczką moją [Przyjacielem naszym]
 strona: 130
-
-[C]
-ŚP 364
+nota: ŚP 364
 
 [V1]
 Tyś ucieczką moją, Panie! Tego nie powstydzę się.  || D G D A
@@ -5630,9 +5533,7 @@ Racz wysłuchać me westchnienie, Przenajświętszy Ojcze nasz!  || D G D A D
 
 ## 239. Przyjacielem naszym Jezus
 strona: 130
-
-[C]
-ŚP 416
+nota: ŚP 416
 
 [V1]
 Przyjacielem naszym Jezus - Jak wspaniałym, wiernym On!  || D G D A
@@ -5654,9 +5555,7 @@ Pan nas nigdy nie opuści - Wiernym był i będzie On!  || D G D A D
 
 ## 240. Ku Tobie, Boże mój, Ku Tobie wzwyż
 strona: 131
-
-[C]
-ŚP 448
+nota: ŚP 448
 
 [V1]
 Ku Tobie, Boże mój, Ku Tobie wzwyż  || D G D A
@@ -5690,9 +5589,7 @@ Ku Tobie, Boże mój, Ku Tobie wzwyż!  || D G D A7 D
 
 ## 241. Zwróć swój wzrok na Jezusa
 strona: 132
-
-[C]
-ŚP 469
+nota: ŚP 469
 
 [V1]
 Zwróć swój wzrok na Jezusa!  || D A h D7
@@ -5714,9 +5611,7 @@ Wtedy zabrzmi chwały, triumfu hymn, A. ty pójdziesz szczęśliwy już Doń.
 
 ## 242. Kiedy wieczny dzień zaświta
 strona: 132
-
-[C]
-ŚP 546
+nota: ŚP 546
 
 [V1]
 Kiedy wieczny dzień zaświta,  || D
@@ -5768,9 +5663,7 @@ Sam. Miłość Bożą w Jezusie zbór czci, O jak błogo, jak błogo jest tam!
 
 ## 244. Z Bogiem bądźcie
 strona: 133
-
-[C]
-ŚP 623
+nota: ŚP 623
 
 [V1]
 Z Bogiem bądźcie, aż się zejdziem znów!  || G D G
@@ -5798,9 +5691,7 @@ Jego ramię was ochroni,  || D7 G
 
 ## 245. Wszechmocny, błogi Ojcze nasz
 strona: 134
-
-[C]
-ŚP 678
+nota: ŚP 678
 
 [V1]
 Wszechmocny, błogi Ojcze nasz,  || d A7
@@ -5834,9 +5725,7 @@ W Twych sprawach chwała wieczna tkwi Królestwa Twego piękny blask,
 
 ## 246. Ostatni, zew jeszcze
 strona: 135
-
-[C]
-ŚP 713
+nota: ŚP 713
 
 [V1]
 Ostatni, zew jeszcze, rozlega się wciąż:        eae
@@ -5868,9 +5757,7 @@ Gdyż Boża cierpliwość raz skończy się też.  || e H7 e
 
 ## 247. Kwiat przepiękny
 strona: 136
-
-[C]
-ŚP 737
+nota: ŚP 737
 
 [V1]
 Kwiat przepiękny znalazłem w młodości,  || G D7
@@ -5892,9 +5779,7 @@ On pokojem, nadzieją, radością, Tak, w Chrystusie mym wszystko już mam!
 
 ## 248. Przed Twym ołtarzem [Ku Tobie Boże mój]
 strona: 136
-
-[C]
-ŚP 741
+nota: ŚP 741
 
 [V1]
 Przed Twym otłarzem łask, Ja korzę się,  || D G D A
@@ -5916,9 +5801,7 @@ Osładza ciężki znój Zbawiciel mój
 
 ## 249. Niebiańską radość w sercu mym
 strona: 137
-
-[C]
-ŚP 750
+nota: ŚP 750
 
 [V1]
 Niebiańską radość w sercu mym  || d A7
@@ -5942,9 +5825,7 @@ Porzucę ziemię pełną łez, Gdyż moim będzie raj!
 
 ## 250. Nie w wymowie słów modlitwy mej
 strona: 137
-
-[C]
-ŚP 761
+nota: ŚP 761
 
 [V1]
 Nie w wymowie słów modlitwy mej,                           heh
@@ -5974,9 +5855,7 @@ W Tobie wieczną już mam radość mą - Wszystkie moje źródła w Tobie są.
 
 ## 251. Dzięki, kochany Ojcze z nieba
 strona: 138
-
-[C]
-ŚP II
+nota: ŚP II
 
 [V1]
 Dzięki, kochany Ojcze z nieba,  || D h e A
@@ -6006,9 +5885,7 @@ Dzięki, że dusza ma spokojna może wdzięczną być.
 
 ## 252. O, jakże kocham Twój
 strona: 138
-
-[C]
-ŚP 815
+nota: ŚP 815
 
 [V1]
 O, jakże kocham Twój, Najświętszy, Boże, Dom.  || d A d d A d
@@ -6030,9 +5907,7 @@ mię przyjmiesz Boże mój./ x2  || A7 d
 
 ## 253. Choćbym wszystko miał, lecz nie miał Pana
 strona: 139
-
-[C]
-ŚP XI
+nota: ŚP XI
 
 [V1]
 Choćbym wszystko miał, lecz nie miał Pana,  || C F C
@@ -6076,9 +5951,7 @@ W nim mam jednak zawsze dość wszystkiego  || d7 E a7
 
 ## 254. O, nie smuć się, lecz walcz z niedolą
 strona: 140
-
-[C]
-ŚP XIV
+nota: ŚP XIV
 
 [V1]
 O, nie smuć się, lecz walcz z niedolą,  || a E7
@@ -6112,8 +5985,8 @@ Też mówią wciąż: ,,O, nie smuć się!”  || E7 a
 
 ## 255. Pan Bóg jest moim pasterzem
 capo: 4
-nota: Robert Kasprowicz
 strona: 141
+autor: Robert Kasprowicz
 
 [V1]
 Pan Bóg jest moim pasterzem  || e D G
@@ -6672,9 +6545,7 @@ Z nim bezpiecznie dobijemy do przystani wnet  || e C D e
 
 ## 274. Cudowny doradca
 strona: 157
-
-[C]
-PIEŚNIOPISARZE
+autor: PIEŚNIOPISARZE
 
 [V1]
 Nowy dzień od pytań zaczynam znów.  || D e D e7 A
@@ -6706,8 +6577,8 @@ Ojciec odwieczny pokoju Król x2  || A G e A D
 
 ## 275. Pasterz mój
 capo: 2
-nota: PIEŚNIOPISARZE
 strona: 158
+autor: PIEŚNIOPISARZE
 
 [V1]
 Pan jest pasterzem moim  || A
@@ -6753,9 +6624,7 @@ Pan mym pasterzem jest x 2  || A
 
 ## 276. Sprawiedliwy
 strona: 159
-
-[C]
-PIEŚNIOPISARZE
+autor: PIEŚNIOPISARZE
 
 [V1]
 Czysty za nieczystych stałeś się przekleństwem  || D A/C#
@@ -6790,11 +6659,9 @@ doskonałe dzieło Syna x2  || A
 
 ## 277. Jesteś
 capo: 2
-nota: PIEŚNIOPISARZE
+nota: intro (E A x2)
 strona: 160
-
-[C]
-intro (E A x2)
+autor: PIEŚNIOPISARZE
 
 [V1]
 Choćby pochłonął mnie  || cis7 H E fis7
@@ -6870,8 +6737,8 @@ interludium( E A)
 
 ## 278. Wdzięczność
 capo: 2
-nota: Brandon Lake
 strona: 162
+autor: Brandon Lake
 
 [V1]
 Jakich użyć słów  || D
@@ -6919,11 +6786,9 @@ Alt  || D a G g
 
 ## 279. Nie mów mi
 strona: 163
+autor: GOLDY
 
 [V1]
-GOLDY
-
-[V2]
 Nie mów mi o strojnych szatach,       D    Nie mów mi o cudzych błędach,
 książkach pełnych ludzkiej wiedzy.    A    wypaczeniach i przeżyciach.
 O doktrynach i dogmatach,             h    O tytułach, tronach, grzędach,
@@ -6933,7 +6798,7 @@ braciach zacnych, znamienitych,       A    a może zaraz za płotem.
 w grobach pobielanych kościach,       h    Gdzie wszelkiego zła jest korzeń…
 o naczyniach z zewnątrz mytych.       G    o tym pogadamy potem.
 
-[V3]
+[V2]
 Powiedz mi dziś o Jezusie,            D    Powiedz o Jezusie Panu,
 o Panu mym ukochanym,                 A    Zbawicielu ukochanym.
 jak cię ratował w kryzysie            h    Czy wchodzisz do Kanaanu
@@ -6943,7 +6808,7 @@ Jak wybawił cię z niedoli             D    Czy z radości serce płonie,
 W dom sprowadził cię z niewoli.       h    Aż uchwycisz Jego dłonie…
 Jak się dzieckiem Jego stałeś.        G    Duszo leć i już nie zwlekaj!
 
-[V4]
+[V3]
 Nie mów o wspaniałych służbach,  || D
 w których mocno czuć człowieka.  || A
 O pięknych naczyniach próżnych,  || h
@@ -6953,7 +6818,7 @@ o niedzieli kaznodziei  || A
 ludzkiej pychy więźniów w klatkach  || h
 trzymanych przez wielbicieli.  || G
 
-[V5]
+[V4]
 Powiedz mi o zwykłym życiu  || D
 ukrytym w twym Zbawicielu.  || A
 Twego serca szybszym biciu,  || h

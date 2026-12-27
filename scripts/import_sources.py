@@ -124,8 +124,8 @@ def main():
         songs.extend(batch)
     assert len({s['id'] for s in songs}) == len(songs), 'Powtórzone identyfikatory'
     books = [
-        dict(id='moj', name='Śpiewnik Płocki', subtitle='Płock · czerwiec 2026', url=DRIVE, primary=True),
-        dict(id='roxroth', name='Śpiewnik Roxroth', subtitle='Pieśni uwielbienia · roxroth.pl', url='https://spiewnik.roxroth.pl', primary=False),
+        dict(id='moj', name='Śpiewnik Płock', subtitle='Płock · czerwiec 2026', url=DRIVE, primary=True),
+        dict(id='roxroth', name='Śpiewnik Ustroń', subtitle='Pieśni uwielbienia · Ustroń', url='https://spiewnik.roxroth.pl', primary=False),
         dict(id='pielgrzyma', name='Śpiewnik Pielgrzyma', subtitle='Teksty · KECh Bydgoszcz', url=KECH, primary=False),
     ]
     for b in books:

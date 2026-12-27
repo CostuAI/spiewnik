@@ -15,7 +15,7 @@ try {
   await page.waitForSelector('.song-card');
   assert.equal(await page.locator('.book-section').count(), 3);
   assert.match(await page.locator('#summary').innerText(), /1359/);
-  assert.match(await page.locator('.section-heading h2').first().innerText(), /Śpiewnik Płocki/);
+  assert.match(await page.locator('.section-heading h2').first().innerText(), /Śpiewnik Płock/);
   const manifest = await page.evaluate(async () => {
     const link = document.querySelector('link[rel="manifest"]');
     return { href: link?.href, data: await (await fetch(link.href)).json() };
@@ -50,9 +50,23 @@ try {
   await page.locator('#favoritesTab').click();
   assert.equal(await page.locator('.song-card').count(), 1);
   await page.locator('#allTab').click();
+  // motyw: ikonka w górnym pasku przełącza systemowy → jasny → ciemny → systemowy
+  assert.match(await page.locator('.brand').innerText(), /^śpiewnik\+$/);
+  const themeState = () => page.evaluate(() => [document.getElementById('themeToggle').dataset.theme, document.documentElement.dataset.theme]);
+  assert.deepEqual(await themeState(), ['system', 'light']);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 3000 });
+  assert.deepEqual(await themeState(), ['system', 'dark'], 'systemowy podąża za ustawieniem systemu');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 3000 });
+  await page.locator('#themeToggle').click();
+  assert.deepEqual(await themeState(), ['light', 'light']);
+  assert.match(await page.locator('#themeToggle').getAttribute('aria-label'), /Motyw: jasny\. Przełącz na ciemny/);
+  await page.locator('#themeToggle').click();
+  assert.deepEqual(await themeState(), ['dark', 'dark']);
   await page.locator('#settingsOpen').click();
-  await page.getByRole('switch', { name: 'Pokaż Śpiewnik Roxroth', exact: true }).uncheck();
-  await page.getByRole('switch', { name: 'Tryb ciemny', exact: true }).check();
+  await page.getByRole('switch', { name: 'Pokaż Śpiewnik Ustroń', exact: true }).uncheck();
+  assert.equal(await page.locator('#darkMode').count(), 0, 'motyw nie jest już przełącznikiem w ustawieniach');
   assert.equal(await page.locator('#settingsDone').count(), 0, 'zamiast „Gotowe” jest instalacja aplikacji');
   assert.equal(await page.locator('#settings > *').last().getAttribute('id'), 'installApp', 'instalacja na samym dole ustawień');
   assert.equal(await page.locator('#installApp').innerText(), 'Zainstaluj jako aplikację');

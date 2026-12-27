@@ -1,5 +1,5 @@
 // Jednorazowa konwersja data/import-catalog.json (wynik importera) -> books/*.md.
-// Rozpoznanie fragmentów w PDF/Roxroth jest heurystyczne (markery "1.", "Ref.:", "Bridge" i puste linie).
+// Rozpoznanie fragmentów w PDF/Ustroń jest heurystyczne (markery "1.", "Ref.:", "Bridge" i puste linie).
 // Po konwersji źródłem prawdy są pliki .md w katalogu books/ — edytuj je ręcznie.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -145,8 +145,8 @@ function renderSong(song, book, data) {
 }
 
 const books = [
-  { id: 'moj', file: 'spiewnik-plocki.md', name: 'Śpiewnik Płocki', subtitle: 'Płock · czerwiec 2026', priority: 1 },
-  { id: 'roxroth', file: 'roxroth.md', name: 'Śpiewnik Roxroth', subtitle: 'Pieśni uwielbienia · roxroth.pl', priority: 2 },
+  { id: 'moj', file: 'spiewnik-plocki.md', name: 'Śpiewnik Płock', subtitle: 'Płock · czerwiec 2026', priority: 1 },
+  { id: 'roxroth', file: 'roxroth.md', name: 'Śpiewnik Ustroń', subtitle: 'Pieśni uwielbienia · Ustroń', priority: 2 },
   { id: 'pielgrzyma', file: 'spiewnik-pielgrzyma.md', name: 'Śpiewnik Pielgrzyma', subtitle: 'Teksty · KECh Bydgoszcz', priority: 3 }
 ];
 

@@ -11,6 +11,9 @@ const editorSessionKey = staticMode ? 'editor-token' : 'editor-password';
 
 const paths = {
   search: '<circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 4.5 4.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  system: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
   settings: '<path d="M9 4.5 10 2h4l1 2.5 2 .9 2.5-.4 2 3.5L20 10.5v3l1.5 2-2 3.5-2.5-.4-2 .9-1 2.5h-4l-1-2.5-2-.9-2.5.4-2-3.5 1.5-2v-3L2.5 8.5l2-3.5 2.5.4z"/><circle cx="12" cy="12" r="3"/>',
   star: '<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.3-5.6-3-5.6 3 1-6.3L3 9.6l6.2-.9z"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
@@ -37,12 +40,25 @@ let hidden = Array.isArray(preferences.hidden) ? preferences.hidden : null; // n
 let enabled = [];
 let favorites = stored('favorites', []);
 if (!Array.isArray(favorites)) favorites = [];
-let dark = Boolean(preferences.dark), chords = preferences.chords !== false;
+// Motyw: jasny / ciemny / systemowy (stare ustawienie „dark” przenosimy; domyślnie systemowy).
+let theme = ['light', 'dark', 'system'].includes(preferences.theme) ? preferences.theme : preferences.dark ? 'dark' : 'system', chords = preferences.chords !== false;
 let font = Math.max(14, Math.min(36, Number(preferences.font) || 20));
 let sort = ['number', 'title'].includes(preferences.sort) ? preferences.sort : 'number';
 let catalog, view = [], current, readerView = [], shift = 0, onlyFavorites = false, timer;
-document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-function persist() { save('preferences', { hidden: hidden ?? [], dark, chords, font, sort }); }
+const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+const THEMES = { light: ['sun', 'jasny'], dark: ['moon', 'ciemny'], system: ['system', 'systemowy'] }, NEXT_THEME = { light: 'dark', dark: 'system', system: 'light' };
+function applyTheme() {
+  const dark = theme === 'dark' || (theme === 'system' && darkScheme.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1c2721' : '#344c40');
+  const button = document.getElementById('themeToggle'); if (!button) return;
+  const [name, label] = THEMES[theme], next = THEMES[NEXT_THEME[theme]][1];
+  button.innerHTML = icon(name); button.dataset.theme = theme;
+  button.setAttribute('aria-label', `Motyw: ${label}. Przełącz na ${next}`); button.title = `Motyw: ${label} (kliknij: ${next})`;
+}
+darkScheme.addEventListener('change', () => { if (theme === 'system') applyTheme(); });
+applyTheme();
+function persist() { save('preferences', { hidden: hidden ?? [], theme, chords, font, sort }); }
 function toast(message) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('visible'), 2500); }
 function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; }
 function highlighted(text, query) {
@@ -175,7 +191,7 @@ function showSettings() {
     input.addEventListener('change', () => { hidden = input.checked ? hidden.filter(id => id !== book.id) : [...hidden, book.id]; persist(); render(); });
     row.append(info, input); root.append(row);
   }
-  $('darkMode').checked = dark; $('showChords').checked = chords;
+  $('showChords').checked = chords;
   $('installHelp').hidden = true; updateInstallUi();
   $('importDate').textContent = 'Biblioteka zaktualizowana: ' + new Date(catalog.updatedAt).toLocaleString('pl-PL') + '.';
   const warnings = $('libraryWarnings'); warnings.replaceChildren();
@@ -436,7 +452,7 @@ function hashRoute() { if (location.hash) { try { openSong(decodeURIComponent(lo
 
 $('settingsOpen').addEventListener('click', showSettings); $('sourcesOpen').addEventListener('click', showSettings);
 $('settingsClose').addEventListener('click', () => $('settings').close());
-$('darkMode').addEventListener('change', e => { dark = e.target.checked; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; persist(); });
+$('themeToggle').addEventListener('click', () => { theme = NEXT_THEME[theme]; applyTheme(); persist(); });
 
 // --- instalacja jako aplikacja (PWA): manifest + service worker + przycisk na dole ustawień ---
 let installPrompt = null, appInstalled = false;

@@ -178,7 +178,7 @@ try {
   assert.match(writesPayload.next, /^## 1\. Albowiem — po edycji$/m);
   assert.match(writesPayload.next, /nowa linia/);
   assert.match(writesPayload.next, /^## 2\./m, 'reszta pliku śpiewnika nietknięta');
-  assert.match(writesPayload.next, /^name: Śpiewnik Płocki$/m);
+  assert.match(writesPayload.next, /^name: Śpiewnik Płock$/m);
   assert.equal(apiRequests, 0, 'statyczna strona nie woła /api/');
 
   // ten sam token w tej samej karcie: bez ponownego pytania (także po odświeżeniu)

@@ -22,14 +22,12 @@
 <body>
   <a class="skip" href="#q">Przejdź do wyszukiwania</a>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Śpiewnik — strona główna"><img src="./icon.svg" width="40" height="40" alt=""><span>śpiewnik<span class="brand-dot">.</span></span></a>
-    <div class="top-actions"><span class="local-label"><i></i> Twoja biblioteka pieśni</span><button id="settingsOpen" class="button quiet" type="button"><span data-icon="settings"></span><span>Ustawienia</span></button></div>
+    <a class="brand" href="./" aria-label="Śpiewnik — strona główna"><img src="./icon.svg" width="40" height="40" alt=""><span>śpiewnik<span class="brand-dot">+</span></span></a>
+    <div class="top-actions"><span class="local-label"><i></i> Twoja biblioteka pieśni</span><button id="themeToggle" class="icon-button" type="button"></button><button id="settingsOpen" class="button quiet" type="button"><span data-icon="settings"></span><span>Ustawienia</span></button></div>
   </header>
   <main class="library" id="library">
     <section class="intro">
-      <div class="eyebrow">SŁOWA, KTÓRE ŁĄCZĄ</div>
-      <h1>Wszystkie pieśni.<br><em>Jedno miejsce.</em></h1>
-      <p>Twój śpiewnik zawsze pod ręką. Znajdź znajomą melodię<br class="desktop"> po numerze, tytule lub kilku słowach.</p>
+      <h1>Śpiewniki<br><em>w jednym miejscu</em></h1>
       <div class="intro-decoration" aria-hidden="true"><span>♪</span><span>♫</span><div></div></div>
     </section>
     <section class="search-panel" aria-label="Wyszukaj pieśni">
@@ -38,13 +36,12 @@
     </section>
     <div class="results-summary"><span id="summary" role="status" aria-live="polite">Wczytywanie biblioteki…</span><span id="activeBooks"></span></div>
     <div id="results"><div class="loading">Wczytuję Twoje pieśni…</div></div>
-    <footer><span class="footer-brand">śpiewnik.</span><span>Różne śpiewniki. Wspólny głos.</span><button id="sourcesOpen" class="text-button">O źródłach i bibliotece ↗</button></footer>
+    <footer><span class="footer-brand">śpiewnik+</span><span>Różne śpiewniki. Wspólny głos.</span><button id="sourcesOpen" class="text-button">O źródłach i bibliotece ↗</button></footer>
   </main>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="dialog-header"><div><div class="eyebrow">TWOJA BIBLIOTEKA</div><h2 id="settingsTitle">Ustawienia</h2></div><button id="settingsClose" class="icon-button" aria-label="Zamknij ustawienia"><span data-icon="close"></span></button></div>
     <h3>Widoczne śpiewniki</h3><p class="muted">Wybierz źródła na liście i w wynikach wyszukiwania. Kolejność wynika z priorytetu podanego w pliku śpiewnika, a potem z nazwy.</p>
     <div id="bookSettings"></div>
-    <div class="setting-row"><div><strong>Tryb ciemny</strong><small>Spokojniejsze czytanie wieczorem</small></div><input id="darkMode" type="checkbox" role="switch" aria-label="Tryb ciemny"></div>
     <div class="setting-row"><div><strong>Pokazuj akordy</strong><small>Dotyczy pieśni z akordami w źródle</small></div><input id="showChords" type="checkbox" role="switch" aria-label="Pokazuj akordy"></div>
     <div class="source-note"><span data-icon="info"></span><p>Każdy śpiewnik to osobny plik .md na serwerze; nowy plik pojawia się tu automatycznie. Ustawienia i ulubione są zapisywane tylko w tej przeglądarce.<br><span id="importDate"></span></p></div>
     <div id="libraryWarnings" class="library-warnings" hidden></div>

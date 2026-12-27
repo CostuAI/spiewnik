@@ -15,7 +15,7 @@ const book = (extra = '', name = 'Test') => `---\nname: ${name}\n${extra}---\n`;
 
 test('trzy śpiewniki z plików .md: komplet pieśni, nazwy, kolejność i brak ostrzeżeń', () => {
   assert.deepEqual(library.warnings, []);
-  assert.deepEqual(library.books.map(b => [b.id, b.name, b.count]), [['moj', 'Śpiewnik Płocki', 281], ['roxroth', 'Śpiewnik Roxroth', 203], ['pielgrzyma', 'Śpiewnik Pielgrzyma', 875]]);
+  assert.deepEqual(library.books.map(b => [b.id, b.name, b.count]), [['moj', 'Śpiewnik Płock', 281], ['roxroth', 'Śpiewnik Ustroń', 203], ['pielgrzyma', 'Śpiewnik Pielgrzyma', 875]]);
   assert.equal(songs.length, 1359);
   assert.equal(new Set(songs.map(s => s.id)).size, songs.length);
   for (const s of songs) { assert.ok(s.title.trim()); assert.ok(s.sections.length); assert.ok(s.url.startsWith('https://')); }

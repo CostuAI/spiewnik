@@ -395,7 +395,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await page.goto(base); await page.waitForSelector('.song-card');
-  assert.deepEqual(await page.locator('.section-heading h2').allInnerTexts(), ['Nowy zbiór', 'Dodany w locie', 'Śpiewnik Płocki', 'Śpiewnik Roxroth', 'Śpiewnik Pielgrzyma']);
+  assert.deepEqual(await page.locator('.section-heading h2').allInnerTexts(), ['Nowy zbiór', 'Dodany w locie', 'Śpiewnik Płock', 'Śpiewnik Ustroń', 'Śpiewnik Pielgrzyma']);
   assert.equal(await page.locator('.song-card', { hasText: 'Zmieniony tytuł' }).count(), 1);
   await page.locator('#settingsOpen').click();
   assert.match(await page.locator('#libraryWarnings').innerText(), /zly\.md/);

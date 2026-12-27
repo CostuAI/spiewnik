@@ -1,12 +1,12 @@
 ---
 id: roxroth
-name: Śpiewnik Roxroth
-subtitle: Pieśni uwielbienia · roxroth.pl
+name: Śpiewnik Ustroń
+subtitle: Pieśni uwielbienia · Ustroń
 priority: 2
 url: https://spiewnik.roxroth.pl
 ---
 
-# Śpiewnik Roxroth
+# Śpiewnik Ustroń
 
 <!-- Format: docs/FORMAT.md. Nowa pieśń = nagłówek "## numer. Tytuł", potem fragmenty [V1], [C], [B]... -->
 
