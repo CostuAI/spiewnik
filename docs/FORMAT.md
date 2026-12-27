@@ -50,7 +50,7 @@ temat: Krótki opis
 
 - Nagłówek: `## numer. Tytuł`. Numer może być dowolnym tekstem bez spacji i kropki (`12`, `012`, `A3`).
   Bez numeru (`## Tytuł`) pieśni numerowane są automatycznie. Numer musi być unikalny w obrębie pliku.
-- Linie `klucz: wartość` zaraz pod nagłówkiem (wszystkie opcjonalne): `autor` (też `author`; wyświetlany małymi literami pod tytułem pieśni), `capo`, `nota`, `biblia`, `biblia-tekst`,
+- Linie `klucz: wartość` zaraz pod nagłówkiem (wszystkie opcjonalne): `autor` (też `author`; wyświetlany pod tytułem pieśni z zachowaniem wielkości liter), `capo`, `nota`, `biblia`, `biblia-tekst`,
   `biblia-url`, `url`, `strona`, `temat`.
 
 ## 3. Fragmenty (jak w OpenSong)
@@ -129,8 +129,8 @@ Duchu Pana, /x2 Gołębico nieskalana!
   Działa też zapis `/: … :/ x 2`, `// … //x2`, `/ x 2`, `/2x`. Samo `/` na końcu (bez liczby) zamyka otwartą klamrę jako ×2.
 - `(x2)` na końcu wiersza (albo `/ … /x2` w jednym wierszu) — powtórzenie tego wiersza: liczba po lewej stronie wiersza.
 - Oba rodzaje można łączyć (wiersz z `(x2)` wewnątrz klamry).
-- `/x2` lub `(x2)` w środku wiersza oznacza powtórzenie frazy: czytnik obejmuje ją cienkimi pionowymi kreskami i pokazuje
-  liczbę po prawej (`| Duchu Pana, | ×2 Gołębico…`). Fraza zaczyna się od ukośnika `/` (np. `Ala / ma kota /x2`),
+- `/x2` lub `(x2)` w środku wiersza oznacza powtórzenie frazy: czytnik obejmuje ją cienkimi nawiasami `[ ]` i pokazuje
+  liczbę po prawej (`[Duchu Pana,] ×2 Gołębico…`). Fraza zaczyna się od ukośnika `/` (np. `Ala / ma kota /x2`),
   a bez niego — od początku wiersza lub końca poprzedniej frazy (`Dzisiaj jest dzień, /x2 który dał nam Pan, /x2`).
 - Klamra bez zamknięcia w tym samym fragmencie jest pomijana (ukośnik znika, klamry nie ma).
 

@@ -199,7 +199,7 @@ let pendingRestore = false, restoreTimer = null;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chordName = (chord, amount = shift) => transpose(chord, amount);
 const chordLabel = (value, amount = shift) => String(value ?? '').split(/\s+/).filter(Boolean).map(chord => chordName(chord, amount)).join(' ');
-// Powtórzenie frazy w środku wiersza: „/ fraza /x2” lub „fraza /x2” → | fraza | ×2.
+// Powtórzenie frazy w środku wiersza: „/ fraza /x2” lub „fraza /x2” → [ fraza ] ×2.
 // Początek frazy: ukośnik otwierający, koniec poprzedniej frazy albo początek wiersza.
 function phrasePlan(text) {
   const closers = [...text.matchAll(REP_INLINE)].map(m => ({ at: m.index, end: m.index + m[0].length, n: m[1] || m[2] || m[3] || m[4] }));
@@ -219,7 +219,7 @@ function phrasePlan(text) {
   return plan;
 }
 function repBar(end = false) { const bar = element('span', end ? 'rep-bar end' : 'rep-bar start'); bar.setAttribute('aria-hidden', 'true'); return bar; }
-// Wiersz (lub jego segmenty z akordami) z kreskami frazy; offset = położenie fragmentu w całym wierszu.
+// Wiersz (lub jego segmenty z akordami) z nawiasami frazy; offset = położenie fragmentu w całym wierszu.
 function lyricPieces(texts, cls) {
   const full = texts.join(''), plan = phrasePlan(full);
   let offset = 0;

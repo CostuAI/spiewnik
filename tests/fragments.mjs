@@ -109,10 +109,12 @@ try {
       const range = document.createRange(); const node = line.querySelector('.lyrics').childNodes[1]; range.selectNodeContents(node); const t = range.getBoundingClientRect();
       return { s1: s1.left, e1: e1.left, tl: t.left, tr: t.right, h: s1.height };
     });
-    assert.ok(barGeo.s1 <= barGeo.tl && barGeo.e1 >= barGeo.tr - 1 && barGeo.h > 8, `kreski obejmują frazę ${JSON.stringify(barGeo)}`);
+    assert.ok(barGeo.s1 <= barGeo.tl && barGeo.e1 >= barGeo.tr - 1 && barGeo.h > 8, `nawiasy obejmują frazę ${JSON.stringify(barGeo)}`);
+    const shape = await page.evaluate(() => ['start', 'end'].map(k => { const st = getComputedStyle(document.querySelector('.rep-bar.' + k)); return [st.borderLeftWidth, st.borderRightWidth, st.borderTopWidth, st.borderBottomWidth].map(w => parseFloat(w) > 0 ? 1 : 0).join(''); }));
+    assert.deepEqual(shape, ['1011', '0111'], 'fraza w nawiasach [ i ], nie w kreskach |');
     assert.equal(await page.locator('.song-note').innerText(), '(test)');
-    assert.equal(await page.locator('#songAuthor').innerText(), 'jan kowalski', 'autor pod tytułem małymi literami');
-    assert.equal(await page.locator('#songAuthor').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');
+    assert.equal(await page.locator('#songAuthor').innerText(), 'Jan Kowalski', 'autor pod tytułem z zachowaniem wielkości liter');
+    assert.equal(await page.locator('#songAuthor').evaluate(el => getComputedStyle(el).textTransform), 'none');
     const authorPos = await page.evaluate(() => {
       const h = document.getElementById('songTitle').getBoundingClientRect(), a = document.getElementById('songAuthor').getBoundingClientRect(), c = document.querySelector('.song-controls').getBoundingClientRect();
       return { titleBottom: h.bottom, authorTop: a.top, authorBottom: a.bottom, controlsTop: c.top };
@@ -292,8 +294,8 @@ try {
 
     // podgląd sformatowany po prawej, na żywo
     await page.waitForFunction(() => document.querySelector('#editorPreview .preview-song-title')?.textContent.includes('Pieśń z akordami'));
-    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'jan kowalski');
-    assert.equal(await page.locator('#editorPreview .preview-author').evaluate(el => getComputedStyle(el).textTransform), 'lowercase');
+    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'Jan Kowalski');
+    assert.equal(await page.locator('#editorPreview .preview-author').evaluate(el => getComputedStyle(el).textTransform), 'none');
     assert.ok(await page.locator('#editorPreview .stanza-heading').count() >= 5, 'podgląd ma fragmenty');
     assert.ok(await page.locator('#editorPreview .seg-chord').count() > 5, 'podgląd ma sformatowane akordy');
     assert.equal(await page.locator('#editorPreview').evaluate(el => el.textContent.includes('||')), false, 'podgląd bez surowych znaczników');
@@ -307,12 +309,12 @@ try {
     const edited = raw.replace('## 1. Pieśń z akordami nad tekstem', '## 1. Pieśń po edycji').replace('autor: Jan Kowalski', 'autor: Anna Nowak').replace('Zwrotka pierwsza wiersz numer 1', 'Nowa zwrotka pierwsza wiersz numer 1');
     await page.locator('#editorText').fill(edited);
     await page.waitForFunction(() => document.querySelector('#editorPreview .preview-song-title')?.textContent.includes('Pieśń po edycji'), null, { timeout: 5000 });
-    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'anna nowak', null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('#editorPreview .preview-author')?.innerText === 'Anna Nowak', null, { timeout: 5000 });
     await page.waitForFunction(() => [...document.querySelectorAll('#editorPreview .seg-text')].map(e => e.textContent).join('').includes('Nowa zwrotka pierwsza'), null, { timeout: 5000 });
     await page.locator('#editorSave').click();
     await page.waitForSelector('#editorDialog', { state: 'hidden' });
     await page.waitForFunction(() => document.getElementById('readerLabel').textContent === '1. Pieśń po edycji');
-    assert.equal(await page.locator('#songAuthor').innerText(), 'anna nowak');
+    assert.equal(await page.locator('#songAuthor').innerText(), 'Anna Nowak');
     assert.equal((await page.locator('.song-article .lyric-line.above').first().locator('.seg-text').allTextContents()).join(''), 'Nowa zwrotka pierwsza wiersz numer 1 tej pieśni');
     const onDisk = await readFile(path.join(dir, 'nowy.md'), 'utf8');
     assert.match(onDisk, /## 1\. Pieśń po edycji/);
